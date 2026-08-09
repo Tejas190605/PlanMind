@@ -19,10 +19,11 @@ npm install
 npm run dev
 ```
 
-Copy `.env.example` to `.env` to configure a Gemini key when a production Gemini adapter is added:
+Copy `.env.example` to `.env` for local fallback settings. For real Gemini analysis, deploy the included `api/analyze.mjs` as a Vercel serverless function and configure `GEMINI_API_KEY` in the host environment; it is never placed in the client bundle.
 
 ```text
-VITE_GEMINI_API_KEY=your_key
+VITE_PLAN_ANALYZER_URL=/api/analyze
+GEMINI_API_KEY=your_server_only_key
 ```
 
 Demo Mode is always available and needs no API key. Run checks with `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`.
