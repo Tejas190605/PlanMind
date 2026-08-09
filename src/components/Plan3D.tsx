@@ -1,0 +1,5 @@
+import { Canvas } from '@react-three/fiber'
+import { OrbitControls, Text } from '@react-three/drei'
+import type { SceneGraph } from '../types/sceneGraph'
+function RoomBox({room}:{room:SceneGraph['rooms'][number]}){const b=room.bounds;return <group position={[b.x+b.width/2,0,b.y+b.height/2]}><mesh position={[0,-.06,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[b.width,b.height]}/><meshStandardMaterial color="#cbd7d5"/></mesh><mesh position={[0,.55,-b.height/2]}><boxGeometry args={[b.width,1.1,.1]}/><meshStandardMaterial color="#33444a"/></mesh><Text position={[0,.05,0]} rotation={[-Math.PI/2,0,0]} fontSize={.28} color="#172b32">{room.name}</Text></group>}
+export function Plan3D({scene}:{scene:SceneGraph}){return <div className="three"><Canvas camera={{position:[scene.building.width*.7,scene.building.width*.8,scene.building.height*1.3],fov:42}}><ambientLight intensity={1.5}/><directionalLight position={[4,8,5]} intensity={2}/>{scene.rooms.map(r=><RoomBox key={r.id} room={r}/>)}<OrbitControls makeDefault target={[scene.building.width/2,0,scene.building.height/2]}/></Canvas></div>}
