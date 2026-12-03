@@ -1,69 +1,94 @@
 # PlanMind AI
 
-## Project summary
+Spatial intelligence web application that interprets 2D floor plans into a Zod-validated semantic `SceneGraph`, runs deterministic geometry checks, renders interactive 2D SVG and 3D Three.js models, and computes grounded spatial metrics.
 
-PlanMind AI is a portfolio-ready spatial intelligence app that interprets a 2D floor plan into a validated semantic scene graph, then renders it in 2D and 3D while providing deterministic planning insights and grounded answers.
+Live demo: [plan-mind.vercel.app](https://plan-mind.vercel.app)
 
-## Key features
+## Key Capabilities
 
-- PNG/JPEG upload with safe Gemini-backed analysis and Demo Mode fallback
-- Two interactive demo plans that work without any API configuration
-- Zod-validated semantic scene graph, Geometry Guardian, 2D SVG, and React Three Fiber 3D rendering
-- Deterministic space utilization, natural-light estimate, ventilation potential, accessibility screening, and Design DNA
-- Grounded PlanChat for room counts, areas, windows, light estimates, and unused space
+- **Validated SceneGraph Contract (`src/types/sceneGraph.ts`)**: Enforces positive building dimensions, minimum room presence, room bounds, door/window relationships, and furniture placement with Zod before any rendering occurs.
+- **Vision AI Boundary (`api/analyze.mjs` + `src/ai/planAnalyzer.ts`)**: Serverless `/api/analyze` function keeps `GEMINI_API_KEY` server-side (`gemini-2.5-flash`). Failed or unconfigured uploads return explicit error states (`missing-key`, `timeout`, `malformed`, `unavailable`) with retry and explicit opt-in Demo Mode controls rather than silently substituting demo geometry.
+- **Geometry Guardian (`src/geometry/guardian.ts`)**: Deterministic validator checking duplicate IDs, building-boundary containment, room overlaps, broken door/window room references, wall alignment, and furniture containment.
+- **Interactive 2D & 3D Workspace**: Interactive 2D SVG blueprint (`Plan2D`) and Three.js / React Three Fiber extruded 3D viewer (`Plan3D`) synced with selected-room details.
+- **Deterministic Spatial Intelligence & Grounded PlanChat (`src/intelligence/`)**: Computes space utilization, window-based daylight estimates, ventilation tier, door-width circulation screening, 6-axis Design DNA, and grounded Q&A restricted to validated scene-graph metrics.
 
-## Architecture
+## Architecture Overview
+
+See [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities and system diagrams.
 
 ```text
-Vision AI → Semantic Scene Graph → Geometry Guardian → 2D / 3D → Spatial Intelligence → PlanChat
+PNG/JPEG Upload -> /api/analyze (Gemini 2.5 Flash) -> Zod sceneGraphSchema
+                                                            |
+                                  +-------------------------+-------------------------+
+                                  v                         v                         v
+                          Geometry Guardian         2D SVG & 3D R3F Views      Spatial Metrics & PlanChat
 ```
 
-The browser posts an image to `/api/analyze`; the serverless function alone accesses Gemini with `GEMINI_API_KEY`. AI returns semantics, while geometry, validation, rendering dimensions, and scores remain deterministic.
+## Tech Stack
 
-## Tech stack
+- **Frontend**: React 19, TypeScript 5.8, Vite 7, Zod, Lucide React
+- **3D Rendering**: Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`)
+- **Serverless API**: Node.js (`api/analyze.mjs` for Vercel) calling Gemini 2.5 Flash
+- **Quality & Testing**: Vitest (`src/core.test.ts`), ESLint 9, TypeScript strict checking (`tsc --noEmit`), GitHub Actions CI
 
-React, TypeScript, Vite, Zod, React Three Fiber, Drei, Three.js, Vitest, ESLint, and Vercel serverless functions.
+## Workspace Screenshots
 
-## Local setup
+| Overview & 2D Hero Card | 2D Floor Plan & Geometry Guardian |
+| --- | --- |
+| ![Overview](docs/screenshots/01_hero_overview.png) | ![2D Workspace](docs/screenshots/02_workspace_2d.png) |
 
-```bash
+| Interactive 3D Space View | Design DNA & Grounded PlanChat |
+| --- | --- |
+| ![3D Workspace](docs/screenshots/03_workspace_3d.png) | ![Insights and PlanChat](docs/screenshots/04_design_dna_and_planchat.png) |
+
+## Local Setup
+
+### Prerequisites
+- Node.js 20+ (tested on Node 22)
+
+### Install & Run (Windows PowerShell)
+
+```powershell
+git clone https://github.com/Tejas190605/PlanMind.git
+cd PlanMind
 npm install
 npm run dev
 ```
 
-Demo Mode always works without an API key. To enable real analysis in a Vercel deployment, configure these variables:
+### Install & Run (macOS / Linux)
+
+```bash
+git clone https://github.com/Tejas190605/PlanMind.git
+cd PlanMind
+npm install
+npm run dev
+```
+
+Interactive Demo Mode works locally with zero API keys. To enable live AI analysis via `/api/analyze` (for example on Vercel), configure server-side:
 
 ```text
 VITE_PLAN_ANALYZER_URL=/api/analyze
 GEMINI_API_KEY=your_key_here
 ```
 
-`GEMINI_API_KEY` is server-side only. Never use `VITE_GEMINI_API_KEY` or place a Gemini key in a client-side Vite variable.
+`GEMINI_API_KEY` must remain server-side only; never expose it in any `VITE_*` variable.
 
-## Deployment
+## Verification
 
-1. Push the repository to GitHub.
-2. Import it into Vercel.
-3. Configure `GEMINI_API_KEY` as a server-side environment variable.
-4. Optionally set `VITE_PLAN_ANALYZER_URL=/api/analyze` (this is the default).
-5. Deploy.
-6. Test Demo Mode, then test an image upload.
-
-Vercel serves the Vite frontend and the included `api/analyze.mjs` function. Demo Mode works without Gemini; real AI analysis requires the server-side key.
-
-## Testing
-
-```bash
+```powershell
 npm test
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-## Limitations
+Verified locally:
+- `npm test` (Vitest): **11/11 passed**
+- `npm run typecheck` (`tsc --noEmit`): **exit 0**
+- `npm run lint` (`eslint .`): **exit 0**
+- `npm run build` (`tsc -b && vite build`): **exit 0**
 
-PlanMind provides approximate spatial insights for visualization and planning. It is not a substitute for professional architectural, structural, engineering, or accessibility advice. It intentionally excludes CAD/BIM, authentication, cloud storage, exact dimensions, and compliance certification.
+## Honest Scope & Limitations
 
-## Screenshots
-
-Add workspace screenshots here after deployment.
+- Spatial utilization, natural-light scores, ventilation tiers, and accessibility indicators are heuristic screening estimates derived from scene-graph geometry—not architectural, structural, or building-code certification.
+- Live image-to-scene extraction requires a server-side `GEMINI_API_KEY`; without it, Demo Mode provides two built-in apartment/home scene graphs while upload requests surface an explicit configuration error.

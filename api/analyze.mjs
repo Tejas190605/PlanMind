@@ -4,7 +4,7 @@ const transient = (status) => status === 408 || status === 429 || status >= 500
 
 export default async function handler(request, response) {
   if (request.method !== 'POST') return fail(response, 405, 'METHOD_NOT_ALLOWED', 'Only POST requests are supported.')
-  if (!process.env.GEMINI_API_KEY) return fail(response, 503, 'AI_UNAVAILABLE', 'Plan analysis is temporarily unavailable.')
+  if (!process.env.GEMINI_API_KEY) return fail(response, 503, 'MISSING_API_KEY', 'Live vision AI is not configured on this server (GEMINI_API_KEY missing).')
   const { mimeType, data } = request.body || {}
   if (!['image/png', 'image/jpeg'].includes(mimeType) || typeof data !== 'string' || !data.length || data.length > 14_000_000) return fail(response, 400, 'INVALID_REQUEST', 'Upload a valid PNG or JPEG floor plan under 10 MB.')
   for (let attempt = 0; attempt < 2; attempt += 1) {
