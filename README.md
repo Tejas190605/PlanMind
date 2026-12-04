@@ -33,6 +33,8 @@ PNG/JPEG Upload -> /api/analyze (Gemini 2.5 Flash) -> Zod sceneGraphSchema
 
 ## Workspace Screenshots
 
+![PlanMind AI Interactive Spatial Workspace](docs/screenshots/01-overview.png)
+
 | Overview & 2D Hero Card | 2D Floor Plan & Geometry Guardian |
 | --- | --- |
 | ![Overview](docs/screenshots/01_hero_overview.png) | ![2D Workspace](docs/screenshots/02_workspace_2d.png) |
