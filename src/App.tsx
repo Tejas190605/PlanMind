@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowRight, Box, CheckCircle2, FileUp, Layers3, RotateCcw, Sparkles, Upload, XCircle } from 'lucide-react'
-import { demos, modernApartment } from './data/demos'
+import { demos, DEMO_PLAN_META, modernApartment } from './data/demos'
 import type { SceneGraph } from './types/sceneGraph'
 import { Plan2D } from './components/Plan2D'
 import { Plan3D } from './components/Plan3D'
@@ -20,6 +20,8 @@ export default function App() {
   const [uploadError, setUploadError] = useState<UploadError>(null)
   const [lastFile, setLastFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
+  const [planCategory, setPlanCategory] = useState<string>('ALL')
+  const [comparePlanId, setComparePlanId] = useState<string>(demos[8]?.id || demos[1].id)
   const file = useRef<HTMLInputElement>(null)
 
   const validation = useMemo(() => validateScene(scene), [scene])
@@ -101,17 +103,70 @@ export default function App() {
         <section id="workspace" className="workspace">
           <div className="workspace-head">
             <div>
-              <p className="eyebrow">{scene.source === 'demo' ? 'DEMO MODE' : 'AI INTERPRETATION'}</p>
+              <p className="eyebrow">{scene.source === 'demo' ? 'DEMO MODE • CONCEPTUAL LAYOUTS (NOT CONSTRUCTION BLUEPRINTS)' : 'AI INTERPRETATION'}</p>
               <h2>{scene.name}</h2>
-              <p>{scene.rooms.length} spaces · {summary.total.toFixed(1)} m² modeled area</p>
+              <p>{scene.rooms.length} spaces · {summary.total.toFixed(1)} m² modeled area · {demos.length} Sample Plans</p>
             </div>
-            <div className="demo-picker">
-              {demos.map((item) => (
+            <div className="demo-picker" style={{ flexWrap: 'wrap', gap: '0.45rem' }}>
+              <select
+                aria-label="Filter architectural plan category"
+                value={planCategory}
+                onChange={(e) => setPlanCategory(e.target.value)}
+                style={{ padding: '0.4rem 0.6rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.82rem' }}
+              >
+                {['ALL', 'Residential', 'Commercial', 'Hospitality & Civic'].map((c) => (
+                  <option key={c} value={c}>{c === 'ALL' ? 'All Categories (25)' : c}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Select architectural sample plan"
+                value={scene.id}
+                onChange={(e) => {
+                  const found = demos.find((d) => d.id === e.target.value)
+                  if (found) loadDemo(found)
+                }}
+                style={{ padding: '0.4rem 0.6rem', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '0.82rem', maxWidth: '260px' }}
+              >
+                {demos
+                  .filter((d) => planCategory === 'ALL' || DEMO_PLAN_META[d.id]?.category === planCategory)
+                  .map((item, idx) => (
+                    <option key={item.id} value={item.id}>
+                      {idx + 1}. {item.name} ({DEMO_PLAN_META[item.id]?.complexity || 'Standard'})
+                    </option>
+                  ))}
+              </select>
+              {demos.slice(0, 2).map((item) => (
                 <button key={item.id} className={scene.id === item.id ? 'active' : ''} onClick={() => loadDemo(item)}>
                   {item.name}
                 </button>
               ))}
             </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', padding: '0.65rem 1rem', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e2e8f0', marginBottom: '1rem', fontSize: '0.82rem' }}>
+            <strong>Plan Comparison:</strong>
+            <select
+              aria-label="Compare floor plan"
+              value={comparePlanId}
+              onChange={(e) => setComparePlanId(e.target.value)}
+              style={{ padding: '0.3rem 0.5rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            >
+              {demos.map((d) => (
+                <option key={d.id} value={d.id}>{d.name}</option>
+              ))}
+            </select>
+            {(() => {
+              const cmp = demos.find((d) => d.id === comparePlanId) || demos[1]
+              const cmpSummary = metrics(cmp)
+              const delta = (summary.total - cmpSummary.total).toFixed(1)
+              return (
+                <span>
+                  <strong>{scene.name}</strong> ({summary.total.toFixed(1)} m², {scene.rooms.length} spaces) vs{' '}
+                  <strong>{cmp.name}</strong> ({cmpSummary.total.toFixed(1)} m², {cmp.rooms.length} spaces) · Delta:{' '}
+                  <strong>{Number(delta) >= 0 ? `+${delta}` : delta} m²</strong>
+                </span>
+              )
+            })()}
           </div>
 
           {uploadError && (
