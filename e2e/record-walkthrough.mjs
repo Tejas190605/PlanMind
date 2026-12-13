@@ -1,0 +1,56 @@
+import { chromium } from 'playwright'
+import { rename, mkdir } from 'node:fs/promises'
+
+const browser=await chromium.launch({channel:'msedge',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const context=await browser.newContext({viewport:{width:1280,height:800},recordVideo:{dir:'test-results/walkthrough',size:{width:1280,height:800}}})
+const page=await context.newPage()
+const base='http://127.0.0.1:5173'
+const pause=ms=>page.waitForTimeout(ms)
+const button=name=>page.getByRole('button',{name,exact:true})
+try{
+  await page.goto(base)
+  await pause(3500)
+  await button('Plan').click()
+  await pause(2000)
+  await button('Cutaway').click()
+  await pause(2500)
+  await page.getByRole('link',{name:'Projects',exact:true}).click()
+  await pause(7500)
+  await page.locator('.v2-projects a').first().click()
+  await button('Split').click()
+  await page.locator('canvas').waitFor()
+  await pause(3000)
+  await page.getByRole('button',{name:/^Select Primary suite /}).click()
+  await pause(3500)
+  await page.locator('.model-pane select').selectOption('Top')
+  await page.getByText('Floor finish',{exact:false}).locator('select').selectOption('#805d45')
+  await pause(3500)
+  await button('Kitchen').click()
+  await page.getByText('Floor finish',{exact:false}).locator('select').selectOption('#ddd8ce')
+  await pause(4500)
+  await button('Plan').click()
+  await button('Measure').click()
+  for(const x of [2,5]){
+    const position=await page.locator('svg.plan').evaluate((svg,x)=>{
+      const point=new DOMPoint(x,2).matrixTransform(svg.getScreenCTM())
+      return [point.x,point.y]
+    },x)
+    await page.mouse.click(...position)
+    await pause(1500)
+  }
+  await pause(4500)
+  await page.locator('.v2-insights').scrollIntoViewIfNeeded()
+  await pause(6500)
+  await page.getByRole('link',{name:'Compare projects'}).click()
+  await page.getByLabel('Second project').selectOption('office')
+  await pause(7500)
+  await page.goBack()
+  await page.locator('.screening-report').scrollIntoViewIfNeeded()
+  await pause(6500)
+  await page.goto(base+'/case-study')
+  await pause(7000)
+  const video=page.video()
+  await context.close()
+  await mkdir('public/media',{recursive:true})
+  await rename(await video.path(),'public/media/planmind-walkthrough.webm')
+}finally{await browser.close()}
