@@ -66,4 +66,4 @@ PlanMind provides approximate spatial insights for visualization and planning. I
 
 ## Screenshots
 
-Add workspace screenshots here after deployment.
+The V2 feature branch contains [baseline captures](docs/screenshots/before) and [local redesign captures](docs/screenshots/after). The [acceptance checkpoint](docs/V2_FINAL_ACCEPTANCE_REPORT.md) records which workflows have been verified. V2 has not been deployed.
