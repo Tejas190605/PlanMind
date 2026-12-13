@@ -40,8 +40,11 @@ export function LandingPage() {
   const [heroStage, setHeroStage] = useState<RenderStage>('furnished')
   const [autoPlay, setAutoPlay] = useState(false)
   const [heroVisible, setHeroVisible] = useState(true)
+  const [hero3dReady, setHero3dReady] = useState(false)
+  const [material3dVisible, setMaterial3dVisible] = useState(false)
   const [heroRoomId, setHeroRoomId] = useState('room-1')
   const heroStageRef = useRef<HTMLDivElement>(null)
+  const materialSectionRef = useRef<HTMLDivElement>(null)
 
   // Section 4: Interactive room exploration
   const [exploreRoomId, setExploreRoomId] = useState('room-1')
@@ -57,9 +60,37 @@ export function LandingPage() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const isDesktop = window.innerWidth >= 900
+    if (isDesktop) {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }
+      if (w.requestIdleCallback) {
+        w.requestIdleCallback(() => setHero3dReady(true), { timeout: 1200 })
+      } else {
+        window.setTimeout(() => setHero3dReady(true), 600)
+      }
+    }
     if (prefersReduced) return
-    const id = window.setTimeout(() => setAutoPlay(true), 1800)
+    const id = window.setTimeout(() => setAutoPlay(true), 2200)
     return () => window.clearTimeout(id)
+  }, [])
+
+  useEffect(() => {
+    const el = materialSectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMaterial3dVisible(true)
+      return
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMaterial3dVisible(true)
+          obs.disconnect()
+        }
+      },
+      { rootMargin: '240px' },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
   }, [])
 
   useEffect(() => {
@@ -187,19 +218,32 @@ export function LandingPage() {
             </div>
 
             <div className="pm-hero-canvas-wrap">
-              <Suspense fallback={<div className="pm-canvas-loading">Preparing 3D architectural model…</div>}>
-                <Plan3D
-                  scene={courtyard}
-                  selected={heroRoomId}
-                  onSelect={(id) => {
-                    setHeroRoomId(id)
-                    setAutoPlay(false)
-                  }}
-                  stage={heroStage}
-                  autoOrbit={autoPlay && heroVisible}
-                  showControls={false}
-                />
-              </Suspense>
+              {hero3dReady ? (
+                <Suspense fallback={<Drawing scene={courtyard} mode={heroStage === 'plan' ? 'plan' : 'axon'} />}>
+                  <Plan3D
+                    scene={courtyard}
+                    selected={heroRoomId}
+                    onSelect={(id) => {
+                      setHeroRoomId(id)
+                      setAutoPlay(false)
+                    }}
+                    stage={heroStage}
+                    autoOrbit={autoPlay && heroVisible}
+                    showControls={false}
+                  />
+                </Suspense>
+              ) : (
+                <div className="pm-hero-poster">
+                  <Drawing scene={courtyard} mode={heroStage === 'plan' ? 'plan' : 'axon'} />
+                  <button
+                    type="button"
+                    className="pm-btn pm-btn-primary pm-btn-sm pm-hero-activate-3d"
+                    onClick={() => setHero3dReady(true)}
+                  >
+                    Explore Interactive 3D
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="pm-stage-timeline" role="tablist" aria-label="Architectural transformation stages">
@@ -212,6 +256,7 @@ export function LandingPage() {
                   className={`pm-stage-tab ${heroStage === s.id ? 'is-active' : ''}`}
                   onClick={() => {
                     setHeroStage(s.id)
+                    setHero3dReady(true)
                     setAutoPlay(false)
                   }}
                 >
@@ -404,10 +449,16 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="pm-material-3d-frame">
-              <Suspense fallback={<div className="pm-canvas-loading">Loading material preview…</div>}>
-                <Plan3D scene={materialDemoScene} selected="room-1" viewMode="Perspective" showControls={false} />
-              </Suspense>
+            <div ref={materialSectionRef} className="pm-material-3d-frame">
+              {material3dVisible ? (
+                <Suspense fallback={<div className="pm-canvas-loading">Loading material preview…</div>}>
+                  <Plan3D scene={materialDemoScene} selected="room-1" viewMode="Perspective" showControls={false} />
+                </Suspense>
+              ) : (
+                <div className="pm-canvas-loading">
+                  <Drawing scene={materialDemoScene} mode="axon" />
+                </div>
+              )}
             </div>
           </div>
         </div>

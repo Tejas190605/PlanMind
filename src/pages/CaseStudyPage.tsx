@@ -43,11 +43,11 @@ export function CaseStudyPage() {
           <h2>Why the previous V1/V2 experience failed first-time visitors.</h2>
           <div className="pm-case-two-col" style={{ marginBottom: '1.5rem' }}>
             <figure className="pm-editorial-photo-frame">
-              <img src="/media/evidence/v1-baseline.png" alt="Baseline PlanMind interface before V3 rebuild" loading="lazy" />
+              <img src="/media/evidence/v1-baseline.png" alt="Baseline PlanMind interface before V3 rebuild" width={1440} height={900} loading="eager" />
               <figcaption>BEFORE · Baseline production interface: small rounded card, flat rectangles, minimal visual craft.</figcaption>
             </figure>
             <figure className="pm-editorial-photo-frame">
-              <img src="/media/evidence/v3-landing.png" alt="PlanMind V3 Phoenix interactive 5-stage architectural hero" loading="lazy" />
+              <img src="/media/evidence/v3-landing.png" alt="PlanMind V3 Phoenix interactive 5-stage architectural hero" width={1440} height={900} loading="eager" />
               <figcaption>AFTER · V3 Phoenix Atelier: full-width 5-stage 3D architectural stage, Instrument Serif &amp; Limestone identity.</figcaption>
             </figure>
           </div>

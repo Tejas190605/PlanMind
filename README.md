@@ -44,12 +44,12 @@
 - **TypeScript (`npm run typecheck`)**: 0 errors.
 - **ESLint (`npm run lint`)**: 0 errors, 0 warnings.
 - **Playwright E2E, Accessibility & Mobile (`npx playwright test`)**: 32/32 tests passing (guest flows, mocked upload error boundaries, axe-core WCAG critical/serious checks across 10 routes, V3 hero/Studio/Material Lab/Intelligence/Scenarios/Case Study, and 360px/390px/430px mobile checks).
-- **Bundle Optimization (`npm run build`)**: Route-level `React.lazy` splitting + Vite vendor chunking reduced main entry JS from `1,674.21 kB` (`472.94 kB` gzip) to `149.49 kB` (`44.13 kB` gzip) + `react-vendor` (`63.48 kB` gzip).
-- **Lighthouse (Local Production `dist/` via SwiftShader)**:
-  - Landing Desktop: Performance `86`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 0.5 s`, `CLS 0.01`, `TBT 320 ms`)
-  - Landing Mobile: Performance `71`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.046`, `TBT 1,710 ms`)
-  - Projects Desktop: Performance `94`, Accessibility `98`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.079`, `TBT 0 ms`)
-  - Case Study Desktop: Performance `86`, Accessibility `100`, Best Practices `100`, SEO `100` (`LCP 2.0 s`, `CLS 0.13`, `TBT 0 ms`)
+- **Bundle Optimization (`npm run build`)**: Route-level `React.lazy` splitting + Vite vendor chunking reduced main entry JS from `1,674.21 kB` (`472.94 kB` gzip) to `150.30 kB` (`44.34 kB` gzip) + `react-vendor` (`63.48 kB` gzip), with progressive 3D WebGL activation on mobile.
+- **Lighthouse (Local Production `dist/` via SwiftShader, V3.2)**:
+  - Landing Desktop: Performance `96`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 0.5 s`, `CLS 0.011`, `TBT 150 ms`)
+  - Landing Mobile: Performance `96`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.046`, `TBT 170 ms`)
+  - Projects Desktop: Performance `93`, Accessibility `98`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.079`, `TBT 0 ms`)
+  - Case Study Desktop: Performance `85`, Accessibility `100`, Best Practices `100`, SEO `100` (`LCP 1.9 s`, `CLS 0.154`, `TBT 0 ms`)
 
 ---
 
