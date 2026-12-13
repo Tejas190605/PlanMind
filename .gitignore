@@ -4,3 +4,9 @@ dist
 .env.*
 !.env.example
 *.tsbuildinfo
+test-results/
+playwright-report/
+.vercel/
+
+.vercel
+.env*

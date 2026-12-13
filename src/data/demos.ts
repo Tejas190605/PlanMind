@@ -83,8 +83,8 @@ function makeScaledPlan(
   scaleY: number,
   roomLabels: Record<string, { name: string; type: SceneGraph['rooms'][number]['type'] }>
 ): SceneGraph {
-  const bw = Number((12 * scaleX).toFixed(1))
-  const bh = Number((9 * scaleY).toFixed(1))
+  const bw = 12 * scaleX
+  const bh = 9 * scaleY
   return {
     id,
     name,
@@ -97,10 +97,10 @@ function makeScaledPlan(
         type: ov ? ov.type : r.type,
         name: ov ? ov.name : r.name,
         bounds: {
-          x: Number((r.bounds.x * scaleX).toFixed(2)),
-          y: Number((r.bounds.y * scaleY).toFixed(2)),
-          width: Number((r.bounds.width * scaleX).toFixed(2)),
-          height: Number((r.bounds.height * scaleY).toFixed(2)),
+          x: r.bounds.x * scaleX,
+          y: r.bounds.y * scaleY,
+          width: r.bounds.width * scaleX,
+          height: r.bounds.height * scaleY,
         },
         confidence: Number((0.95 - (i % 5) * 0.015).toFixed(2)),
       }

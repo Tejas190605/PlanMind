@@ -1,96 +1,78 @@
-# PlanMind AI
+# PlanMind AI V3 — Spatial Intelligence Atelier
 
-Spatial intelligence web application that interprets 2D floor plans into a Zod-validated semantic `SceneGraph`, runs deterministic geometry checks, renders interactive 2D SVG and 3D Three.js models, and computes grounded spatial metrics.
+**Transform 2D architectural floor-plan drawings into validated `SceneGraph` models, interactive 3D spaces, tactile material palettes, and deterministic spatial screening — with zero login required.**
 
-Live demo: [plan-mind.vercel.app](https://plan-mind.vercel.app)
+- **Production URL:** [https://plan-mind.vercel.app](https://plan-mind.vercel.app)
+- **Flagship Studio (Guest Demo):** `/studio/courtyard`
+- **Public UI/UX Case Study:** `/case-study`
 
-## Key Capabilities
+---
 
-- **Validated SceneGraph Contract (`src/types/sceneGraph.ts`)**: Enforces positive building dimensions, minimum room presence, room bounds, door/window relationships, and furniture placement with Zod before any rendering occurs.
-- **Vision AI Boundary (`api/analyze.mjs` + `src/ai/planAnalyzer.ts`)**: Serverless `/api/analyze` function keeps `GEMINI_API_KEY` server-side (`gemini-2.5-flash`). Failed or unconfigured uploads return explicit error states (`missing-key`, `timeout`, `malformed`, `unavailable`) with retry and explicit opt-in Demo Mode controls rather than silently substituting demo geometry.
-- **Geometry Guardian (`src/geometry/guardian.ts`)**: Deterministic validator checking duplicate IDs, building-boundary containment, room overlaps, broken door/window room references, wall alignment, and furniture containment.
-- **Interactive 2D & 3D Workspace**: Interactive 2D SVG blueprint (`Plan2D`) and Three.js / React Three Fiber extruded 3D viewer (`Plan3D`) synced with selected-room details.
-- **Deterministic Spatial Intelligence & Grounded PlanChat (`src/intelligence/`)**: Computes space utilization, window-based daylight estimates, ventilation tier, door-width circulation screening, 6-axis Design DNA, and grounded Q&A restricted to validated scene-graph metrics.
+## Key Capabilities (V3 Phoenix)
 
-## Architecture Overview
+1. **5-Stage Interactive Architectural Hero (`/`)**
+   - Transitions a real SceneGraph-backed 3D residence across `01 2D Plan` → `02 Wireframe` → `03 Cutaway` → `04 Furnished 3D` → `05 Spatial Overlay`, with idle auto-orbit, pause toggle, and `prefers-reduced-motion` support.
+2. **Flagship 2D/3D Architectural Studio (`/studio/:id`)**
+   - Synchronized `2D Plan`, `3D Model`, and `Split` viewports with bidirectional room selection.
+   - 6 camera modes (`Isometric`, `Perspective`, `Top`, `Eye-Level`, `Exploded`, `Room focus`), 3 lighting presets (`Morning Daylight`, `Golden Hour`, `Evening Warmth`), cutaway walls, furniture visibility, and fullscreen.
+   - Calibrated point-to-point Euclidean measurement (`m` / `ft`), blueprint mode, undo/redo, JSON/CSV/SVG exports, local browser persistence, and A4 printable screening report (`/reports/:id`).
+3. **Architectural Project Explorer (`/projects`, `/projects/:id`)**
+   - 10 curated architectural archetypes + 25 synthetic scenario demonstrations, plus a separate Geometry Guardian diagnostic sample (`/studio/guardian-diagnostic`).
+4. **Material & Interior Design Laboratory (`/materials`)**
+   - 12 procedural CanvasTexture materials (oak, walnut, ash, marble, travertine, concrete, terrazzo, ceramic, limestone, plaster, slate, sisal) and 8 curated interior palettes with live 3D comparison and persistence.
+5. **Spatial Intelligence (`/intelligence/:id`)**
+   - 7 interactive floor-plan overlays (functional zoning, daylight screening, furniture occupancy, room area tiers, adjacency, door-width screening, geometry issues), Recharts area/treemap visualizations, Design DNA, and accessible tabular equivalents.
+6. **Design Scenario Lab (`/scenarios`) & Layout Comparison (`/compare`)**
+   - 12 interactive architectural scenarios with real original vs. alternative geometry/material pairs and deterministic metric deltas.
+7. **AI Floor-Plan Intake (`/analyze`) & Grounded PlanChat**
+   - Server-side Gemini image interpretation (`/api/analyze`) → Zod schema validation → Geometry Guardian audit, with explicit error handling and instant precomputed Guest Demos.
 
-See [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities and system diagrams.
+---
 
-```text
-PNG/JPEG Upload -> /api/analyze (Gemini 2.5 Flash) -> Zod sceneGraphSchema
-                                                            |
-                                  +-------------------------+-------------------------+
-                                  v                         v                         v
-                          Geometry Guardian         2D SVG & 3D R3F Views      Spatial Metrics & PlanChat
-```
+## Architecture
 
-## Tech Stack
+- **`src/types/sceneGraph.ts`**: Canonical Zod-validated `SceneGraph` schema.
+- **`src/geometry/`**: Deterministic Geometry Guardian (`guardian.ts`), wall segmentation (`walls.ts`), and calibrated Euclidean measurement (`measurement.ts`).
+- **`src/intelligence/`**: Deterministic area, daylight screening, ventilation, circulation screening, Design DNA (`metrics.ts`), and grounded Q&A (`planChat.ts`).
+- **`src/components/Plan3D.tsx` & `Plan2D.tsx`**: React Three Fiber 3D architectural renderer (`frameloop="demand"`) and SVG 2D blueprint/paper renderer.
 
-- **Frontend**: React 19, TypeScript 5.8, Vite 7, Zod, Lucide React
-- **3D Rendering**: Three.js, React Three Fiber (`@react-three/fiber`), Drei (`@react-three/drei`)
-- **Serverless API**: Node.js (`api/analyze.mjs` for Vercel) calling Gemini 2.5 Flash
-- **Quality & Testing**: Vitest (`src/core.test.ts`), ESLint 9, TypeScript strict checking (`tsc --noEmit`), GitHub Actions CI
+---
 
-## Workspace Screenshots
+## Verified Engineering & Quality Results
 
-![PlanMind AI Interactive Spatial Workspace](docs/screenshots/01-overview.png)
+- **Unit & Domain Tests (`npm test`)**: 3 files, 14 tests passing (`measurement.test.ts`, `projects.test.ts`, `core.test.ts`).
+- **TypeScript (`npm run typecheck`)**: 0 errors.
+- **ESLint (`npm run lint`)**: 0 errors, 0 warnings.
+- **Playwright E2E, Accessibility & Mobile (`npx playwright test`)**: 32/32 tests passing (guest flows, mocked upload error boundaries, axe-core WCAG critical/serious checks across 10 routes, V3 hero/Studio/Material Lab/Intelligence/Scenarios/Case Study, and 360px/390px/430px mobile checks).
+- **Bundle Optimization (`npm run build`)**: Route-level `React.lazy` splitting + Vite vendor chunking reduced main entry JS from `1,674.21 kB` (`472.94 kB` gzip) to `150.30 kB` (`44.34 kB` gzip) + `react-vendor` (`63.48 kB` gzip), with progressive 3D WebGL activation on mobile.
+- **Lighthouse (Local Production `dist/` via SwiftShader, V3.2)**:
+  - Landing Desktop: Performance `96`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 0.5 s`, `CLS 0.011`, `TBT 150 ms`)
+  - Landing Mobile: Performance `96`, Accessibility `99`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.046`, `TBT 170 ms`)
+  - Projects Desktop: Performance `93`, Accessibility `98`, Best Practices `100`, SEO `100` (`LCP 1.5 s`, `CLS 0.079`, `TBT 0 ms`)
+  - Case Study Desktop: Performance `85`, Accessibility `100`, Best Practices `100`, SEO `100` (`LCP 1.9 s`, `CLS 0.154`, `TBT 0 ms`)
 
-| Overview & 2D Hero Card | 2D Floor Plan & Geometry Guardian |
-| --- | --- |
-| ![Overview](docs/screenshots/01_hero_overview.png) | ![2D Workspace](docs/screenshots/02_workspace_2d.png) |
+---
 
-| Interactive 3D Space View | Design DNA & Grounded PlanChat |
-| --- | --- |
-| ![3D Workspace](docs/screenshots/03_workspace_3d.png) | ![Insights and PlanChat](docs/screenshots/04_design_dna_and_planchat.png) |
+## Honest Limitations
 
-## Local Setup
+- All spatial metrics (daylight screening, ventilation, accessibility circulation, utilization) are conceptual screening estimates derived from `SceneGraph` geometry — **not** architectural, structural, solar, or building-code certification.
+- Editorial photographs in `public/media/` (`atelier-living.jpg`, `material-palette.jpg`) illustrate architectural atmosphere and material moodboards, distinct from SceneGraph-derived 2D/3D renders.
+- Live AI upload (`/api/analyze`) requires a server-side `GEMINI_API_KEY`; Guest Demo Mode works without credentials.
 
-### Prerequisites
-- Node.js 20+ (tested on Node 22)
+---
 
-### Install & Run (Windows PowerShell)
-
-```powershell
-git clone https://github.com/Tejas190605/PlanMind.git
-cd PlanMind
-npm install
-npm run dev
-```
-
-### Install & Run (macOS / Linux)
+## Local Development
 
 ```bash
-git clone https://github.com/Tejas190605/PlanMind.git
-cd PlanMind
 npm install
 npm run dev
 ```
 
-Interactive Demo Mode works locally with zero API keys. To enable live AI analysis via `/api/analyze` (for example on Vercel), configure server-side:
+Checks:
 
-```text
-VITE_PLAN_ANALYZER_URL=/api/analyze
-GEMINI_API_KEY=your_key_here
-```
-
-`GEMINI_API_KEY` must remain server-side only; never expose it in any `VITE_*` variable.
-
-## Verification
-
-```powershell
-npm test
+```bash
 npm run typecheck
+npm test
 npm run lint
 npm run build
 ```
-
-Verified locally:
-- `npm test` (Vitest): **11/11 passed**
-- `npm run typecheck` (`tsc --noEmit`): **exit 0**
-- `npm run lint` (`eslint .`): **exit 0**
-- `npm run build` (`tsc -b && vite build`): **exit 0**
-
-## Honest Scope & Limitations
-
-- Spatial utilization, natural-light scores, ventilation tiers, and accessibility indicators are heuristic screening estimates derived from scene-graph geometry—not architectural, structural, or building-code certification.
-- Live image-to-scene extraction requires a server-side `GEMINI_API_KEY`; without it, Demo Mode provides two built-in apartment/home scene graphs while upload requests surface an explicit configuration error.

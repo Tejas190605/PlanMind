@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    { "source": "/projects", "destination": "/index.html" },
+    { "source": "/projects/:id", "destination": "/index.html" },
+    { "source": "/studio", "destination": "/index.html" },
+    { "source": "/studio/:id", "destination": "/index.html" },
+    { "source": "/materials", "destination": "/index.html" },
+    { "source": "/intelligence", "destination": "/index.html" },
+    { "source": "/intelligence/:id", "destination": "/index.html" },
+    { "source": "/scenarios", "destination": "/index.html" },
+    { "source": "/scenarios/:id", "destination": "/index.html" },
+    { "source": "/compare", "destination": "/index.html" },
+    { "source": "/analyze", "destination": "/index.html" },
+    { "source": "/reports/:id", "destination": "/index.html" },
+    { "source": "/saved", "destination": "/index.html" },
+    { "source": "/case-study", "destination": "/index.html" },
+    { "source": "/methodology", "destination": "/index.html" },
+    { "source": "/settings", "destination": "/index.html" }
+  ]
+}

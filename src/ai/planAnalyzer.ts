@@ -23,8 +23,15 @@ export async function analyzePlan(file: File, request = fetch): Promise<AnalyzeR
   if (!['image/png', 'image/jpeg'].includes(file.type)) {
     return failResult('unavailable', 'Please upload a PNG or JPEG floor-plan image.', false)
   }
-  if (file.size > 10 * 1024 * 1024) {
-    return failResult('unavailable', 'This image is larger than 10 MB. Choose a smaller image.', false)
+  if (!file.size) return failResult('unavailable', 'This image is empty.', false)
+  if (file.size > 3 * 1024 * 1024) return failResult('unavailable', 'Choose an image under 3 MiB.', false)
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file)
+      bitmap.close()
+    } catch {
+      return failResult('unavailable', 'This image could not be decoded. Choose another PNG or JPEG.', false)
+    }
   }
 
   const endpoint = import.meta.env.VITE_PLAN_ANALYZER_URL || '/api/analyze'

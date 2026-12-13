@@ -1,0 +1,55 @@
+:root {
+  /* Architectural Intelligence Atelier Palette */
+  --pm-limestone: #f4f0e8;
+  --pm-gallery: #fcfaf6;
+  --pm-obsidian: #171d1a;
+  --pm-obsidian-soft: #222a26;
+  --pm-forest: #30473d;
+  --pm-forest-deep: #1f3029;
+  --pm-terracotta: #b76e52;
+  --pm-terracotta-deep: #82432c;
+  --pm-walnut: #765744;
+  --pm-blueprint: #54768a;
+  --pm-sand: #ccbda7;
+  --pm-sand-light: #e5dccd;
+
+  /* Semantic Surfaces & Text */
+  --bg: var(--pm-limestone);
+  --surface: var(--pm-gallery);
+  --surface-elevated: #ffffff;
+  --surface-dark: var(--pm-obsidian);
+  --surface-dark-2: #1e2622;
+  --ink: var(--pm-obsidian);
+  --ink-muted: #424844;
+  --ink-subtle: #525854;
+  --ink-on-dark: #f4f0e8;
+  --ink-on-dark-muted: #b5bdb8;
+
+  /* Borders & Hairlines */
+  --line: rgba(23, 29, 26, 0.11);
+  --line-strong: rgba(23, 29, 26, 0.22);
+  --line-dark: rgba(244, 240, 232, 0.14);
+
+  /* Typography */
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Shadows & Elevation */
+  --shadow-sm: 0 2px 10px rgba(23, 29, 26, 0.04);
+  --shadow-md: 0 12px 32px rgba(23, 29, 26, 0.08);
+  --shadow-lg: 0 28px 70px rgba(23, 29, 26, 0.14);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 600ms;
+}
