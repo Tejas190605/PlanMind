@@ -17,3 +17,9 @@ The guest journey and shared scene graph take priority over secondary routes. De
 - The development server was launched on port 5173. Unit verification includes the original eight tests plus distinct-layout and wall-opening checks.
 - Next: recapture final Studio screenshots, verify camera and room selection from both renderers, then implement measurement and view settings. Complete concept prototypes, comparison, persistence, exports, accessibility and performance gates before release.
 - The public deployment still serves the baseline. No deployment or push was performed.
+
+## Phase 2 progress
+
+Added procedural furniture, camera presets and reset, cutaway and furniture controls, comparison, local copies, and JSON/CSV downloads. Four Edge Playwright journeys and ten unit tests passed. See TEST_REPORT.md for the rendering conditions and evidence.
+
+Next: add per-room material persistence and test actual WebGL surface changes, then implement measurement and plan export. The creative concepts, accessibility and Lighthouse audits, complete case study, walkthrough, and release stay open.

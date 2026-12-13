@@ -1,4 +1,6 @@
 .v2{--paper:#f6f1e7;--ink:#252920;--line:#c9c1b2;--accent:#904b36;min-height:100vh;background:var(--paper);color:var(--ink)}
+.model-pane{min-width:0}.model-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line);font-size:.8rem}.model-tools button{font-size:inherit}
+.v2-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.v2-compare label,.v2-compare summary{display:block;padding:10px}.comparison-table{width:100%;margin-top:30px;border-collapse:collapse;text-align:left}.comparison-table caption{text-align:left;font-weight:bold}.comparison-table th,.comparison-table td{border-bottom:1px solid var(--line);padding:10px;overflow-wrap:anywhere}@media(max-width:550px){.v2-compare{grid-template-columns:1fr}}
 .v2 a{color:inherit}.v2 header{max-width:none;padding-inline:5vw;border-bottom:1px solid var(--line);gap:12px}
 .v2 header nav{display:flex;gap:clamp(8px,3vw,40px)}.v2 header nav a{color:var(--ink)}
 .v2-brand{display:flex;align-items:center;gap:10px;font-weight:900;text-decoration:none;letter-spacing:.08em}.v2-brand img{width:34px}
