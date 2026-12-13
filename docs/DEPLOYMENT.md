@@ -1,5 +1,7 @@
 # PlanMind V2 deployment
 
-The existing production alias is https://plan-mind.vercel.app. GitHub and Vercel CLI authentication checks succeeded. The local checkout has no Vercel project link. The brief conditions preview and production release on the mandatory acceptance checks, which remain open.
+The checkout is linked to the existing Vercel project `tejas-projects-cd7ea585/plan-mind` (`prj_v9zwzr5dylGVIO7fDZn8ZPsUAvCU`). Vercel reports the Vite preset, repository `Tejas190605/PlanMind`, production branch `main`, and a hidden `GEMINI_API_KEY` in Preview and Production. Both the local link directory and local environment files are ignored by Git.
 
-Once those pass, link the checkout to the existing PlanMind project, deploy a branch preview, verify refreshes on Studio and comparison routes and check the serverless analysis response. Use the existing production promotion workflow. Record the previous production deployment ID before promotion so it can be restored from the Vercel deployment dashboard if needed.
+The production alias https://plan-mind.vercel.app resolves to deployment `dpl_BUMG7NG5Xknp79AJUAX3pdBzi2hr`. Preserve that deployment as the rollback target. Preview and production remain gated by the sprint acceptance checks.
+
+Once those pass, deploy a branch preview in the linked project, verify refreshes on Studio and comparison routes and check the serverless analysis response. Confirm the rollback target again immediately before promotion because production can change independently.
