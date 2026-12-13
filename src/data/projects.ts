@@ -1,4 +1,5 @@
 import type { Room, SceneGraph } from '../types/sceneGraph'
+import { demos } from './demos'
 
 type Space = [string, Room['type'], number, number, number, number]
 function project(id: string, name: string, width: number, height: number, spaces: Space[]): SceneGraph {
@@ -24,7 +25,7 @@ function project(id: string, name: string, width: number, height: number, spaces
   }
 }
 
-export const projects = [
+export const featuredProjects = [
   project('courtyard', 'Courtyard Residence', 12, 9, [['Living and dining','living',0,0,7,5],['Kitchen','kitchen',7,0,5,5],['Gallery','hallway',0,5,12,1],['Primary suite','bedroom',0,6,5,3],['Bedroom','bedroom',5,6,4,3],['Bath','bathroom',9,6,3,3]]),
   project('mumbai', 'Mumbai Micro Loft', 6, 6, [['Living and sleep','living',0,0,6,4],['Galley','kitchen',0,4,4,2],['Bath','bathroom',4,4,2,2]]),
   project('terrace', 'Terrace Apartment', 9, 7, [['Living','living',0,0,5,4],['Kitchen','kitchen',5,0,4,4],['Bedroom','bedroom',0,4,6,3],['Bath','bathroom',6,4,3,3]]),
@@ -32,3 +33,5 @@ export const projects = [
   project('office', 'Workshop Office', 14, 8, [['Open studio','study',0,0,10,5],['Meeting','study',10,0,4,5],['Reception','hallway',0,5,8,3],['Break room','kitchen',8,5,6,3]]),
   project('single-level', 'Single-Level Home', 11, 8, [['Living','living',0,0,6,4],['Kitchen','kitchen',6,0,5,4],['Wide hall','hallway',0,4,11,2],['Bedroom','bedroom',0,6,7,2],['Bath','bathroom',7,6,4,2]]),
 ]
+
+export const projects = [...featuredProjects, ...demos]

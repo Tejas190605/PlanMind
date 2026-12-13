@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest'
-import { projects } from './data/projects'
+import { featuredProjects, projects } from './data/projects'
 import { validateScene } from './geometry/guardian'
 import { wallSegments } from './geometry/walls'
 import { sceneGraphSchema } from './types/sceneGraph'
 
 test('the six guest projects have distinct valid geometry', () => {
-  expect(new Set(projects.map(scene=>JSON.stringify(scene.rooms.map(room=>room.bounds)))).size).toBe(6)
+  expect(new Set(featuredProjects.map(scene=>JSON.stringify(scene.rooms.map(room=>room.bounds)))).size).toBe(6)
+  expect(new Set(projects.map(scene=>scene.id)).size).toBe(31)
   for (const scene of projects) {
     expect(sceneGraphSchema.safeParse(scene).success).toBe(true)
     expect(validateScene(scene).errors).toEqual([])

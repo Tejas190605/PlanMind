@@ -5,10 +5,10 @@ const cases=[
   ['bad request',400,{success:false,error:{message:'Choose another plan.'}},/Choose another plan/,1],
   ['rate limit',429,{success:false,error:{message:'Retry shortly.'}},/Retry shortly/,2],
   ['server fault',500,{success:false},/unavailable/,2],
-  ['network interruption',0,null,/unavailable/,2],
+  ['network interruption',0,null,/unreachable/,2],
   ['API timeout',408,{success:false},/timed out/,1],
   ['malformed JSON',200,'not JSON',/Unable to interpret/,1],
-  ['invalid scene',200,{success:true,plan:{}},/Unable to interpret/,1],
+  ['invalid scene',200,{success:true,plan:{}},/malformed or incomplete/,1],
 ]
 for(const [label,status,body,message,retries] of cases){
   test(`mocked upload · ${label}`,async({page})=>{
