@@ -7,7 +7,7 @@ const cases=[
   ['server fault',500,{success:false},/unavailable/,2],
   ['network interruption',0,null,/unreachable/,2],
   ['API timeout',408,{success:false},/timed out/,1],
-  ['malformed JSON',200,'not JSON',/Unable to interpret/,1],
+  ['malformed JSON',200,'not JSON',/malformed or incomplete/,1],
   ['invalid scene',200,{success:true,plan:{}},/malformed or incomplete/,1],
 ]
 for(const [label,status,body,message,retries] of cases){
