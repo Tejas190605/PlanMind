@@ -66,4 +66,6 @@ PlanMind provides approximate spatial insights for visualization and planning. I
 
 ## Screenshots
 
+Studio includes point-to-point measurements in meters or feet, room-specific finish colors, SVG plan downloads, and an A4 print layout. See the [measurement capture](docs/screenshots/phase3/measurement.png) and [sample screening report](docs/screenshots/phase3/screening-report.pdf).
+
 The V2 feature branch contains [baseline captures](docs/screenshots/before) and [local redesign captures](docs/screenshots/after). The [acceptance checkpoint](docs/V2_FINAL_ACCEPTANCE_REPORT.md) records which workflows have been verified. V2 has not been deployed.

@@ -11,7 +11,16 @@ export const normalizeScene = (input: unknown) => sceneGraphSchema.parse(input)
 // This endpoint is same-origin in production; GEMINI_API_KEY remains server-side.
 export async function analyzePlan(file: File, request = fetch): Promise<AnalyzeResult> {
   if (!['image/png', 'image/jpeg'].includes(file.type)) throw new Error('Please upload a PNG or JPEG floor-plan image.')
-  if (file.size > 10 * 1024 * 1024) throw new Error('This image is larger than 10 MB. Choose a smaller image.')
+  if (file.size === 0) throw new Error('This image is empty.')
+  if (file.size > 3 * 1024 * 1024) throw new Error('Choose an image under 3 MiB.')
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file)
+      bitmap.close()
+    } catch {
+      throw new Error('This image could not be decoded. Choose another PNG or JPEG.')
+    }
+  }
   const endpoint = import.meta.env.VITE_PLAN_ANALYZER_URL || '/api/analyze'
   const binary = new Uint8Array(await file.arrayBuffer()); let text = ''
   for (let offset = 0; offset < binary.length; offset += 0x8000) text += String.fromCharCode(...binary.subarray(offset, offset + 0x8000))

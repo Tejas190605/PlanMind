@@ -23,3 +23,9 @@ The guest journey and shared scene graph take priority over secondary routes. De
 Added procedural furniture, camera presets and reset, cutaway and furniture controls, comparison, local copies, and JSON/CSV downloads. Four Edge Playwright journeys and ten unit tests passed. See TEST_REPORT.md for the rendering conditions and evidence.
 
 Next: add per-room material persistence and test actual WebGL surface changes, then implement measurement and plan export. The creative concepts, accessibility and Lighthouse audits, complete case study, walkthrough, and release stay open.
+
+## Phase 3 progress
+
+Implemented measurement, per-room finish metadata, SVG export, a printable screening report and browser-side corrupt-image rejection. The measurement browser test verified 3.00 m and 9.84 ft, parsed the SVG, and checked print visibility. Sample PDF and screenshots are under screenshots/phase3. GitHub and Vercel are authenticated, but the checkout has no project link and release gates remain open.
+
+Next: verify two distinct finishes on actual WebGL surfaces, then complete touch-emulated workflows and production-equivalent Lighthouse runs. The concept prototypes, case-study expansion, walkthrough and public release remain incomplete.

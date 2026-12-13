@@ -1,14 +1,46 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
+test('corrupt upload stays explicit and offers a guest project',async({page})=>{
+  await page.goto('http://127.0.0.1:5173/analyze')
+  await page.locator('input[type=file]').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid image')})
+  await page.getByRole('button',{name:'Analyze floor plan'}).click()
+  await expect(page.getByRole('status')).toContainText('could not be decoded')
+  await page.getByRole('link',{name:'Open a synthetic guest project'}).click()
+  await expect(page.getByRole('heading',{name:'Courtyard Residence',exact:true,level:1})).toBeVisible()
+})
+
+test('measures scene coordinates and exports a parseable plan',async({page})=>{
+  await page.goto('http://127.0.0.1:5173/studio/courtyard')
+  await page.getByRole('button',{name:'Measure',exact:true}).click()
+  const svg=page.locator('svg.plan')
+  const positions=await svg.evaluate(element=>[2,5].map(x=>{
+    const point=new DOMPoint(x,2).matrixTransform(element.getScreenCTM())
+    return {x:point.x,y:point.y}
+  }))
+  for(const position of positions)await page.mouse.click(position.x,position.y)
+  await expect(page.locator('output')).toHaveText('3.00 m')
+  await page.getByLabel('Measurement units').selectOption('ft')
+  await expect(page.locator('output')).toHaveText('9.84 ft')
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download plan SVG'}).click()])
+  const source=await readFile(await download.path(),'utf8')
+  expect(await page.evaluate(text=>{
+    const svg=new DOMParser().parseFromString(text,'image/svg+xml')
+    return {root:svg.documentElement.localName,rectangles:svg.querySelectorAll('rect').length}
+  },source)).toEqual({root:'svg',rectangles:7})
+  await page.emulateMedia({media:'print'})
+  await expect(page.getByRole('table',{name:'Room dimensions and allocation'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Print / Save as PDF'})).toBeHidden()
+})
+
 test('restores a local copy and its finish after reload',async({page})=>{
   await page.goto('http://127.0.0.1:5173/studio/courtyard')
   await page.getByText('Floor finish',{exact:false}).locator('select').selectOption('#805d45')
   await page.getByLabel('Local project name').fill('Local study')
   await page.getByRole('button',{name:'Save local copy'}).click()
-  await expect(page.getByRole('heading',{name:'Local study',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Local study',exact:true,level:1})).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading',{name:'Local study',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Local study',exact:true,level:1})).toBeVisible()
   await expect(page.getByText('Floor finish',{exact:false}).locator('select')).toHaveValue('#805d45')
 })
 
@@ -34,7 +66,7 @@ test('guest explores projects and inspects a room', async ({ page }) => {
   await page.getByLabel('Search projects').fill('Mumbai')
   await expect(page.locator('.v2-projects a')).toHaveCount(1)
   await page.locator('.v2-projects a').click()
-  await page.getByRole('button', { name: 'Select Galley', exact: true }).press('Enter')
+  await page.getByRole('button', { name: /^Select Galley / }).press('Enter')
   await expect(page.getByRole('heading', { name: 'Galley', exact: true })).toBeVisible()
   await page.getByLabel('Ask about this plan').fill('Which room is largest?')
   await page.getByRole('button', { name: 'Ask', exact: true }).click()
@@ -48,9 +80,9 @@ test('split view synchronizes plan and canvas selection and resets the camera', 
   const canvas=page.locator('canvas')
   await expect(canvas).toBeVisible()
   await expect.poll(()=>canvas.evaluate(element=>!!element.getContext('webgl2'))).toBe(true)
-  const camera=page.locator('.model-tools select')
+  const camera=page.locator('.model-pane select')
   await camera.selectOption('Top')
-  await page.getByRole('button',{name:'Select Primary suite',exact:true}).click()
+  await page.getByRole('button',{name:/^Select Primary suite /}).click()
   await expect(page.getByRole('heading',{name:'Primary suite',exact:true})).toBeVisible()
   await page.getByLabel('Furniture',{exact:true}).uncheck()
   const box=await canvas.boundingBox()
@@ -60,7 +92,7 @@ test('split view synchronizes plan and canvas selection and resets the camera', 
   await canvas.click({position:{x:box.width/2+3.5*pixelsPerMeter,y:box.height/2-2*pixelsPerMeter}})
   await expect(page.getByRole('heading',{name:'Kitchen',exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:'Kitchen',exact:true})).toHaveAttribute('aria-pressed','true')
-  await expect(page.getByRole('button',{name:'Select Kitchen',exact:true}).locator('rect')).toHaveClass('selected')
+  await expect(page.getByRole('button',{name:/^Select Kitchen /}).locator('rect')).toHaveClass('selected')
   const top=await canvas.screenshot()
   await page.getByRole('button',{name:'Reset camera'}).click()
   await expect(camera).toHaveValue('Isometric')

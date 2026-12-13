@@ -2,6 +2,8 @@
 
 The redesign is in progress. The five-star and release gates are open. Phase 2 adds procedural furniture, camera presets and reset, a cutaway toggle, project comparison, versioned local saves, and JSON/CSV downloads.
 
+Phase 3 adds SVG-coordinate measurements, per-room finish data, print layout, downloadable SVG, and local image decoding. The measurement browser test reported 3.00 m and 9.84 ft and parsed the SVG. [Report preview](screenshots/phase3/report.png) and [browser-generated sample PDF](screenshots/phase3/screening-report.pdf) are available. Material swatches are flat colors. Rendered multi-room material verification, the full mobile interaction review, concept prototypes, case study completion, Lighthouse, and the walkthrough remain open.
+
 Four browser journeys passed, including actual 3D-to-2D selection, persistence across reload, and parsing downloaded data. See [test evidence](TEST_REPORT.md) and [second-pass captures and findings](V2_SECOND_PASS_VISUAL_AUDIT.md).
 
 | Area | Status |

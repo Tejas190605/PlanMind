@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState } from 'react'
 import { projects } from './data/projects'
 import type { SceneGraph } from './types/sceneGraph'
-import { Plan2D } from './components/Plan2D'
+import { MeasuredPlan as Plan2D } from './components/MeasuredPlan'
+import { ScreeningReport } from './components/ScreeningReport'
 import { Chat } from './components/Chat'
 import { metrics, dna } from './intelligence/metrics'
 import { validateScene } from './geometry/guardian'
@@ -57,16 +58,23 @@ function StudioActions({scene,finish}:{scene:SceneGraph;finish:string}) {
   return <div className="v2-toolbar"><a href="/compare">Compare projects ↗</a><button onClick={()=>downloadScene(scene,'json')}>Scene JSON</button><button onClick={()=>downloadScene(scene,'csv')}>Room CSV</button><label>Local project name <input value={name} onChange={e=>setName(e.target.value)} maxLength={100}/></label><button onClick={()=>save(true)}>{stored?'Duplicate local project':'Save local copy'}</button>{stored&&<><button onClick={()=>save(false)}>Save changes</button><button onClick={()=>{if(!confirm('Delete this local project from this browser?'))return;try{writeProjects(readProjects().filter(entry=>entry.scene.id!==scene.id));location.assign('/projects')}catch{setStatus('Unable to delete this project.')}}}>Delete local project</button></>}<p role="status">{status}</p></div>
 }
 
-function Studio({scene}: {scene:SceneGraph}) {
+function Studio({scene:initialScene}: {scene:SceneGraph}) {
+  const [scene,setScene]=useState(initialScene)
   const [selected,select] = useState(scene.rooms[0]?.id)
   const [view,setView] = useState('Plan')
   const [finish,setFinish] = useState(()=>readProjects().find(entry=>entry.scene.id===scene.id)?.finish??'#cbb08e')
   const room = scene.rooms.find(r=>r.id===selected)
+  const roomFinish=typeof room?.metadata?.floorFinish==='string'?room.metadata.floorFinish:'#cbb08e'
+  function assignFinish(value:string){
+    setScene(previous=>({...previous,rooms:previous.rooms.map(item=>item.id===selected?{...item,metadata:{...item.metadata,floorFinish:value}}:item)}))
+    setFinish(value)
+  }
   const checks = validateScene(scene), summary = metrics(scene)
-  return <section className="v2-studio"><p className="v2-kicker">{scene.source === 'demo' ? 'Synthetic architectural concept' : 'AI interpretation · approximate'}</p><h1>{scene.name}</h1><div className="v2-toolbar" aria-label="Viewport controls">{['Plan','Model','Split'].map(mode=><button key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{mode}</button>)}<label>Floor finish <select value={finish} onChange={e=>setFinish(e.target.value)}><option value="#cbb08e">Oak</option><option value="#805d45">Walnut</option><option value="#ddd8ce">Limestone</option></select></label></div>
+  return <section className="v2-studio"><p className="v2-kicker">{scene.source === 'demo' ? 'Synthetic architectural concept' : 'AI interpretation · approximate'}</p><h1>{scene.name}</h1><div className="v2-toolbar" aria-label="Viewport controls">{['Plan','Model','Split'].map(mode=><button key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{mode}</button>)}<label>Floor finish <select value={roomFinish} onChange={e=>assignFinish(e.target.value)}><option value="#cbb08e">Natural oak</option><option value="#805d45">Walnut</option><option value="#ddd8ce">Marble</option><option value="#8d918f">Concrete</option><option value="#d9bf99">Travertine</option><option value="#aab5a6">Ceramic</option><option value="#d3aaa0">Terrazzo</option></select></label><button disabled={!room} onClick={()=>assignFinish("#cbb08e")}>Reset room finish</button></div>
     <div className="v2-workbench"><details open><summary>Spaces</summary>{scene.rooms.map(r=><button key={r.id} aria-pressed={selected===r.id} onClick={()=>select(r.id)}>{r.name}</button>)}</details><div className={`v2-viewport ${view==='Split'?'v2-split':''}`}>{view!=='Model' && <Plan2D scene={scene} selected={selected} onSelect={select}/ >}{view!=='Plan' && <Suspense fallback={<p role="status">Preparing model…</p>}><Model scene={scene} selected={selected} onSelect={select} finish={finish}/></Suspense>}</div><aside><p className="v2-kicker">Room inspector</p><h2>{room?.name ?? 'Select a room'}</h2>{room&&<p>{room.bounds.width} × {room.bounds.height} m<br/>{(room.bounds.width*room.bounds.height).toFixed(1)} m²</p>}<hr/><h3>Geometry Guardian</h3><p>{checks.score}/100 · {checks.errors.length} errors · {checks.warnings.length} warnings</p>{[...checks.errors,...checks.warnings].map((message,i)=><p key={i}>{message}</p>)}</aside></div>
     <div className="v2-insights"><div><p className="v2-kicker">Spatial estimates</p><h2>{summary.total.toFixed(1)} m²</h2><p>Modeled room area</p><dl><dt>Natural light</dt><dd>{summary.averageLight}/100</dd><dt>Ventilation</dt><dd>{summary.ventilation}</dd><dt>Accessibility screening</dt><dd>{summary.accessibility}</dd></dl></div><div><p className="v2-kicker">Design DNA</p><h2>{dna(scene).archetype}</h2>{Object.entries(dna(scene).values).map(([label,value])=><p className="v2-score" key={label}>{label}<meter min={0} max={100} value={value}/><span>{value}</span></p>)}</div><div><p className="v2-kicker">PlanChat</p><h2>Ask about this plan</h2><Chat scene={scene}/></div></div>
     <StudioActions scene={scene} finish={finish}/>
+    <ScreeningReport scene={scene}/>
   </section>
 }
 

@@ -30,7 +30,7 @@ function FurnitureBox({ item }: { item: SceneGraph['furniture'][number] }) {
     </>}
   </group>
 }
-export function Plan3D({ scene, selected, onSelect, finish = '#cbb08e' }: { scene: SceneGraph; selected?: string; onSelect?: (id:string)=>void; finish?: string }) {
+export function Plan3D({ scene, selected, onSelect }: { scene: SceneGraph; selected?: string; onSelect?: (id:string)=>void; finish?: string }) {
   const {width,height} = scene.building
   const span = Math.max(width,height)
   const [view,setView]=useState('Isometric')
@@ -44,7 +44,7 @@ export function Plan3D({ scene, selected, onSelect, finish = '#cbb08e' }: { scen
   const position: [number,number,number]=view==='Top'?[cx,distance*1.8,cz+.001]:view==='Perspective'?[cx+distance*.68,distance*.48,cz+distance*1.12]:[cx+distance*.8,distance*.9,cz+distance*.8]
   return <div className="model-pane"><div className="model-tools"><label>Camera <select value={view} onChange={e=>setView(e.target.value)}>{['Isometric','Perspective','Top','Room focus'].map(name=><option key={name}>{name}</option>)}</select></label><button onClick={()=>{setView('Isometric');reset(n=>n+1)}}>Reset camera</button><label><input type="checkbox" checked={cutaway} onChange={e=>setCutaway(e.target.checked)}/> Cutaway</label><label><input type="checkbox" checked={furniture} onChange={e=>setFurniture(e.target.checked)}/> Furniture</label></div><div className="three"><Canvas key={`${view}:${revision}:${bounds?selected:''}`} frameloop="demand" dpr={[1,1.5]} fallback={<p>3D is unavailable. Switch to Plan to explore the rooms.</p>} camera={{ position, fov:42 }}>
     <color attach="background" args={['#eae3d7']}/><ambientLight intensity={1.15}/><directionalLight position={[-4,8,5]} intensity={2.2}/>
-    {scene.rooms.map(room=>{const b=room.bounds; return <mesh key={room.id} onClick={event=>{event.stopPropagation();onSelect?.(room.id)}} position={[b.x+b.width/2,-.06,b.y+b.height/2]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[b.width,b.height]}/><meshStandardMaterial color={room.id===selected?'#bc704d':finish}/></mesh>})}
+    {scene.rooms.map(room=>{const b=room.bounds; return <mesh key={room.id} onClick={event=>{event.stopPropagation();onSelect?.(room.id)}} position={[b.x+b.width/2,-.06,b.y+b.height/2]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[b.width,b.height]}/><meshStandardMaterial color={typeof room.metadata?.floorFinish==='string' && /^#[\da-f]{6}$/i.test(room.metadata.floorFinish)?room.metadata.floorFinish:'#cbb08e'} emissive={room.id===selected?'#705039':'#000000'} emissiveIntensity={.35}/></mesh>})}
     {wallSegments(scene).map(({vertical,at,center,length},index)=><Wall key={index} position={vertical?[at,.55,center]:[center,.55,at]} length={length} vertical={vertical} cutaway={cutaway}/>)}
     {furniture&&scene.furniture.map(item=><FurnitureBox key={item.id} item={item}/>)}
     <OrbitControls makeDefault target={[cx,0,cz]} minDistance={distance*.28} maxDistance={span*4}/>
