@@ -7,3 +7,5 @@ The sprint's first [desktop landing audit](lighthouse/landing-desktop.json), run
 Desktop Studio scored 100/100/100/92 and case study 96/100/100/92 for performance, accessibility, best practices and SEO. The desktop gallery run returned `NO_FCP` and provides no score. These Studio measurements cover the initial 2D route.
 
 The [mobile landing audit](lighthouse/landing-mobile.json) scored 98/100/100/92 with 1.59 s LCP. Neither landing profile has repeated runs, so these are single observations.
+
+The failing SEO audit was `robots-txt`: the Vite fallback served HTML for that URL. The repository now includes a real robots.txt, verified on the first preview through the authorized CLI. The repeated Lighthouse shell launch was rejected by the execution environment, so no new SEO score is claimed.
