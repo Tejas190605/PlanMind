@@ -133,7 +133,7 @@ export function AnalyzePage() {
               </p>
             )}
             {errorMsg && (
-              <div className="pm-status-err" role="alert">
+              <div className="pm-status-err" role="status">
                 <XCircle size={16} />
                 <div>
                   <strong>Analysis could not complete</strong>
@@ -165,7 +165,7 @@ export function AnalyzePage() {
               ))}
             </div>
             <a className="pm-link-btn" href="/studio/courtyard" onClick={(e) => { e.preventDefault(); navigate('/studio/courtyard') }}>
-              Or launch Courtyard Residence directly in Studio →
+              Open a synthetic guest project →
             </a>
           </div>
         </div>

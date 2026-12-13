@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { LandingPage } from './pages/LandingPage'
-import { ProjectsPage, ProjectDetailPage } from './pages/ProjectsPage'
-import { StudioPage } from './pages/StudioPage'
-import { MaterialsPage } from './pages/MaterialsPage'
-import { IntelligencePage } from './pages/IntelligencePage'
-import { ScenariosPage } from './pages/ScenariosPage'
-import { ComparePage } from './pages/ComparePage'
-import { AnalyzePage } from './pages/AnalyzePage'
-import { CaseStudyPage } from './pages/CaseStudyPage'
-import { MethodologyPage, ReportPage, SavedPage, SettingsPage } from './pages/UtilityPages'
 import { curatedCollection, findProjectById } from './data/catalog'
 import { readProjects } from './data/localProjects'
 import { navigate } from './navigation'
+
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })))
+const ProjectDetailPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectDetailPage })))
+const StudioPage = lazy(() => import('./pages/StudioPage').then((m) => ({ default: m.StudioPage })))
+const MaterialsPage = lazy(() => import('./pages/MaterialsPage').then((m) => ({ default: m.MaterialsPage })))
+const IntelligencePage = lazy(() => import('./pages/IntelligencePage').then((m) => ({ default: m.IntelligencePage })))
+const ScenariosPage = lazy(() => import('./pages/ScenariosPage').then((m) => ({ default: m.ScenariosPage })))
+const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })))
+const AnalyzePage = lazy(() => import('./pages/AnalyzePage').then((m) => ({ default: m.AnalyzePage })))
+const CaseStudyPage = lazy(() => import('./pages/CaseStudyPage').then((m) => ({ default: m.CaseStudyPage })))
+const SavedPage = lazy(() => import('./pages/UtilityPages').then((m) => ({ default: m.SavedPage })))
+const ReportPage = lazy(() => import('./pages/UtilityPages').then((m) => ({ default: m.ReportPage })))
+const MethodologyPage = lazy(() => import('./pages/UtilityPages').then((m) => ({ default: m.MethodologyPage })))
+const SettingsPage = lazy(() => import('./pages/UtilityPages').then((m) => ({ default: m.SettingsPage })))
 
 export default function StudioApp() {
   const [pathname, setPathname] = useState(() => window.location.pathname)
@@ -71,7 +76,11 @@ export default function StudioApp() {
   return (
     <div className="pm-app">
       <Navbar pathname={pathname} />
-      <main id="main-content">{content}</main>
+      <main id="main-content">
+        <Suspense fallback={<div className="pm-container pm-page" style={{ minHeight: '85vh' }}><p role="status">Loading architectural workspace…</p></div>}>
+          {content}
+        </Suspense>
+      </main>
       {page !== 'studio' && <Footer />}
     </div>
   )

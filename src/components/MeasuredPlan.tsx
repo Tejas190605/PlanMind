@@ -46,7 +46,8 @@ export function MeasuredPlan({
         const svg = event.target.closest('svg.plan') as SVGSVGElement | null
         const transform = svg?.getScreenCTM()
         if (!svg || !transform) return
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse())
+        const raw = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse())
+        const point = { x: Math.round(raw.x * 20) / 20, y: Math.round(raw.y * 20) / 20 }
         if (point.x < 0 || point.y < 0 || point.x > props.scene.building.width || point.y > props.scene.building.height) return
         event.stopPropagation()
         setDrawing(svg)

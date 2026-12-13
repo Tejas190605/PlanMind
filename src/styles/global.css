@@ -402,8 +402,8 @@ code,
 }
 
 .pm-stage-tab.is-active {
-  background: var(--pm-terracotta);
-  border-color: var(--pm-terracotta);
+  background: #8f4930;
+  border-color: #8f4930;
   color: #ffffff;
 }
 
@@ -664,6 +664,10 @@ code,
   color: var(--ink-subtle);
 }
 
+.pm-section-dark .pm-room-dl dt {
+  color: var(--ink-on-dark-muted);
+}
+
 .pm-room-dl dd {
   margin: 0.15rem 0 0;
   font-family: var(--font-mono);
@@ -683,8 +687,8 @@ code,
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(183, 110, 82, 0.16);
-  color: var(--pm-terracotta-deep);
+  background: rgba(143, 73, 48, 0.14);
+  color: #6e3521;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
@@ -2133,7 +2137,6 @@ svg.plan .room {
 .pm-token-chip span {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  opacity: 0.85;
 }
 
 .pm-method-grid,

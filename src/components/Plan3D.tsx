@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import type { SceneGraph } from '../types/sceneGraph'
@@ -255,20 +255,24 @@ function PlantAccent({ position, wireframe }: { position: [number, number, numbe
 }
 
 function AutoCameraRig({ active }: { active: boolean }) {
-  useFrame((state, delta) => {
+  const { camera, scene, invalidate } = useThree()
+  useEffect(() => {
     if (!active) return
-    const angle = delta * 0.14
-    const { x, z } = state.camera.position
-    const targetX = state.scene.userData.cx ?? 0
-    const targetZ = state.scene.userData.cz ?? 0
-    const dx = x - targetX
-    const dz = z - targetZ
-    const cos = Math.cos(angle)
-    const sin = Math.sin(angle)
-    state.camera.position.x = targetX + dx * cos - dz * sin
-    state.camera.position.z = targetZ + dx * sin + dz * cos
-    state.camera.lookAt(targetX, 0.35, targetZ)
-  })
+    const id = window.setInterval(() => {
+      const angle = 0.008
+      const targetX = scene.userData.cx ?? 0
+      const targetZ = scene.userData.cz ?? 0
+      const dx = camera.position.x - targetX
+      const dz = camera.position.z - targetZ
+      const cos = Math.cos(angle)
+      const sin = Math.sin(angle)
+      camera.position.x = targetX + dx * cos - dz * sin
+      camera.position.z = targetZ + dx * sin + dz * cos
+      camera.lookAt(targetX, 0.35, targetZ)
+      invalidate()
+    }, 45)
+    return () => window.clearInterval(id)
+  }, [active, camera, scene, invalidate])
   return null
 }
 
@@ -388,8 +392,8 @@ export function Plan3D({
         <Canvas
           key={`${scene.id}:${view}:${revision}:${bounds ? selected : ''}:${stage}`}
           shadows
-          frameloop={autoOrbit ? 'always' : 'demand'}
-          dpr={[1, 1.75]}
+          frameloop="demand"
+          dpr={[1, 1.5]}
           fallback={<p className="three-fallback">3D WebGL is unavailable in this browser. Switch to 2D Plan to explore.</p>}
           camera={{ position, fov: view === 'Eye-Level' ? 54 : 40 }}
           onCreated={({ scene: threeScene }) => {

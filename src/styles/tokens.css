@@ -7,7 +7,7 @@
   --pm-forest: #30473d;
   --pm-forest-deep: #1f3029;
   --pm-terracotta: #b76e52;
-  --pm-terracotta-deep: #8f4f37;
+  --pm-terracotta-deep: #82432c;
   --pm-walnut: #765744;
   --pm-blueprint: #54768a;
   --pm-sand: #ccbda7;
@@ -20,8 +20,8 @@
   --surface-dark: var(--pm-obsidian);
   --surface-dark-2: #1e2622;
   --ink: var(--pm-obsidian);
-  --ink-muted: #555c58;
-  --ink-subtle: #787f7a;
+  --ink-muted: #424844;
+  --ink-subtle: #525854;
   --ink-on-dark: #f4f0e8;
   --ink-on-dark-muted: #b5bdb8;
 

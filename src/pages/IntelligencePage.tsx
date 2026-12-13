@@ -178,6 +178,35 @@ export function IntelligencePage({ scene }: { scene: SceneGraph }) {
             </div>
           </div>
         </div>
+
+        {/* Accessible Tabular Equivalent for Charts */}
+        <div className="pm-chart-card" style={{ marginTop: '1.5rem' }}>
+          <h3>Accessible Room-by-Room Spatial Breakdown</h3>
+          <table className="pm-table" aria-label="Room-by-room spatial metrics">
+            <thead>
+              <tr>
+                <th>Room</th>
+                <th>Total Area</th>
+                <th>Furniture Footprint</th>
+                <th>Unoccupied Est.</th>
+                <th>Daylight Screening</th>
+                <th>Exterior Windows</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roomChartData.map((row) => (
+                <tr key={row.id} className={selected === row.id ? 'is-selected' : ''} onClick={() => setSelected(row.id)}>
+                  <td><strong>{row.name}</strong></td>
+                  <td className="pm-mono">{row.area.toFixed(1)} m²</td>
+                  <td className="pm-mono">{row.furniture.toFixed(1)} m²</td>
+                  <td className="pm-mono">{row.unoccupied.toFixed(1)} m²</td>
+                  <td className="pm-mono">{row.daylight}/100</td>
+                  <td className="pm-mono">{row.windows}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )

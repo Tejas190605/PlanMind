@@ -66,10 +66,10 @@ export function ProjectsPage() {
     <section className="pm-page">
       <div className="pm-container">
         <header className="pm-page-header">
-          <p className="pm-kicker">ARCHITECTURAL PORTFOLIO · {allProjects.length} VALIDATED PLANS</p>
+          <p className="pm-kicker">ARCHITECTURAL PORTFOLIO · 10 CURATED ARCHETYPES + 25 SYNTHETIC DEMOS</p>
           <h1>Explore the Project Collection.</h1>
           <p className="pm-prose">
-            Every project carries distinct validated SceneGraph geometry, room-by-room material assignments, and deterministic spatial screening. Hover any plan to switch between isometric cutaway and floor plan.
+            Browse 10 curated architectural archetypes alongside 25 synthetic scenario demonstrations (clearly distinguished from the separate Geometry Guardian diagnostic sample). Hover any card to toggle between isometric cutaway and 2D plan.
           </p>
         </header>
 

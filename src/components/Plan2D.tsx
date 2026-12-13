@@ -135,28 +135,26 @@ export function Plan2D({
                 ? `${Math.round((roomFurnitureArea(scene, room.id) / Math.max(roomArea, 0.1)) * 100)}% occ`
                 : `${roomArea.toFixed(1)} m²`
           return (
-            <g
-              key={room.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`Select ${room.name} ${roomArea.toFixed(1)} m²`}
-              onClick={() => onSelect(room.id)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  onSelect(room.id)
-                }
-              }}
-              className="room"
-            >
+            <g key={room.id} className="room" onClick={() => onSelect(room.id)}>
               <rect
                 {...room.bounds}
+                role="button"
+                tabIndex={0}
+                aria-label={`${room.name} ${subLabel} — select room`}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    onSelect(room.id)
+                  }
+                }}
                 fill={fill}
                 stroke={isSelected ? '#b76e52' : wallStroke}
                 strokeWidth={isSelected ? 0.11 : 0.06}
                 className={isSelected ? 'selected' : ''}
               />
               <text
+                aria-hidden="true"
+                pointerEvents="none"
                 x={room.bounds.x + room.bounds.width / 2}
                 y={room.bounds.y + room.bounds.height / 2 - 0.08}
                 textAnchor="middle"
@@ -167,6 +165,8 @@ export function Plan2D({
                 {room.name}
               </text>
               <text
+                aria-hidden="true"
+                pointerEvents="none"
                 x={room.bounds.x + room.bounds.width / 2}
                 y={room.bounds.y + room.bounds.height / 2 + 0.34}
                 textAnchor="middle"

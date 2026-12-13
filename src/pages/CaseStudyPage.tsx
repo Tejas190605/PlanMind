@@ -39,8 +39,18 @@ export function CaseStudyPage() {
         </header>
 
         <section className="pm-case-section">
-          <p className="pm-kicker">01 · BASELINE DIAGNOSIS</p>
+          <p className="pm-kicker">01 · BASELINE DIAGNOSIS &amp; VISUAL EVOLUTION</p>
           <h2>Why the previous V1/V2 experience failed first-time visitors.</h2>
+          <div className="pm-case-two-col" style={{ marginBottom: '1.5rem' }}>
+            <figure className="pm-editorial-photo-frame">
+              <img src="/media/evidence/v1-baseline.png" alt="Baseline PlanMind interface before V3 rebuild" loading="lazy" />
+              <figcaption>BEFORE · Baseline production interface: small rounded card, flat rectangles, minimal visual craft.</figcaption>
+            </figure>
+            <figure className="pm-editorial-photo-frame">
+              <img src="/media/evidence/v3-landing.png" alt="PlanMind V3 Phoenix interactive 5-stage architectural hero" loading="lazy" />
+              <figcaption>AFTER · V3 Phoenix Atelier: full-width 5-stage 3D architectural stage, Instrument Serif &amp; Limestone identity.</figcaption>
+            </figure>
+          </div>
           <div className="pm-case-two-col">
             <div className="pm-chart-card">
               <h3>What Was Working (Engineering)</h3>
@@ -76,9 +86,9 @@ export function CaseStudyPage() {
               { name: 'Gallery White', hex: '#FCFAF6', dark: false },
               { name: 'Obsidian', hex: '#171D1A', dark: true },
               { name: 'Forest', hex: '#30473D', dark: true },
-              { name: 'Terracotta', hex: '#B76E52', dark: true },
+              { name: 'Terracotta', hex: '#8F4930', dark: true },
               { name: 'Walnut', hex: '#765744', dark: true },
-              { name: 'Blueprint', hex: '#54768A', dark: true },
+              { name: 'Blueprint', hex: '#395566', dark: true },
               { name: 'Sand', hex: '#CCBDA7', dark: false },
             ].map((c) => (
               <div key={c.name} className="pm-token-chip" style={{ background: c.hex, color: c.dark ? '#F4F0E8' : '#171D1A' }}>

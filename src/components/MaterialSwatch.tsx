@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ArchitecturalMaterial } from '../data/materials'
-import { paintMaterialTexture } from './FloorFinish'
+import { paintMaterialTexture } from '../data/materialTextures'
 
 export function MaterialSwatch({
   material,

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,7 +13,10 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+const Plan3D = lazy(() => import('../components/Plan3D').then((m) => ({ default: m.Plan3D })))
+const LandingIntelChart = lazy(() =>
+  import('../components/LandingIntelChart').then((m) => ({ default: m.LandingIntelChart })),
+)
 import { curatedCollection, getProjectMeta, guardianDiagnosticProject } from '../data/catalog'
 import { ARCHITECTURAL_MATERIALS, INTERIOR_PALETTES } from '../data/materials'
 import { area, dna, lightScore, metrics } from '../intelligence/metrics'
@@ -24,8 +27,6 @@ import { MeasuredPlan } from '../components/MeasuredPlan'
 import { Reveal } from '../components/Motion'
 import { navigate } from '../navigation'
 import type { RenderStage } from '../components/Plan3D'
-
-const Plan3D = lazy(() => import('../components/Plan3D').then((m) => ({ default: m.Plan3D })))
 
 const HERO_STAGES: { id: RenderStage; step: string; label: string; caption: string }[] = [
   { id: 'plan', step: '01', label: '2D Plan', caption: 'Canonical room polygons & wall topology' },
@@ -38,7 +39,9 @@ const HERO_STAGES: { id: RenderStage; step: string; label: string; caption: stri
 export function LandingPage() {
   const [heroStage, setHeroStage] = useState<RenderStage>('furnished')
   const [autoPlay, setAutoPlay] = useState(false)
+  const [heroVisible, setHeroVisible] = useState(true)
   const [heroRoomId, setHeroRoomId] = useState('room-1')
+  const heroStageRef = useRef<HTMLDivElement>(null)
 
   // Section 4: Interactive room exploration
   const [exploreRoomId, setExploreRoomId] = useState('room-1')
@@ -54,13 +57,26 @@ export function LandingPage() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!prefersReduced) {
-      setAutoPlay(true)
+    if (prefersReduced) return
+    const id = window.setTimeout(() => setAutoPlay(true), 1800)
+    return () => window.clearTimeout(id)
+  }, [])
+
+  useEffect(() => {
+    const el = heroStageRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), { threshold: 0.1 })
+    obs.observe(el)
+    const onVis = () => setHeroVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      obs.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
     }
   }, [])
 
   useEffect(() => {
-    if (!autoPlay) return
+    if (!autoPlay || !heroVisible) return
     const timer = window.setInterval(() => {
       setHeroStage((prev) => {
         const idx = HERO_STAGES.findIndex((s) => s.id === prev)
@@ -68,7 +84,7 @@ export function LandingPage() {
       })
     }, 4800)
     return () => window.clearInterval(timer)
-  }, [autoPlay])
+  }, [autoPlay, heroVisible])
 
   const heroMetrics = useMemo(() => metrics(courtyard), [courtyard])
   const heroDna = useMemo(() => dna(courtyard), [courtyard])
@@ -153,7 +169,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="pm-hero-stage">
+          <div ref={heroStageRef} className="pm-hero-stage">
             <div className="pm-stage-chrome">
               <div className="pm-stage-meta">
                 <span className="pm-stage-pill">COURTYARD RESIDENCE · {heroMetrics.total.toFixed(0)} m²</span>
@@ -163,7 +179,7 @@ export function LandingPage() {
                 type="button"
                 className="pm-stage-motion-btn"
                 onClick={() => setAutoPlay((p) => !p)}
-                aria-label={autoPlay ? 'Pause idle transformation' : 'Play idle transformation'}
+                aria-pressed={autoPlay}
               >
                 {autoPlay ? <Pause size={13} /> : <Play size={13} />}
                 <span>{autoPlay ? 'Auto' : 'Paused'}</span>
@@ -180,7 +196,7 @@ export function LandingPage() {
                     setAutoPlay(false)
                   }}
                   stage={heroStage}
-                  autoOrbit={autoPlay}
+                  autoOrbit={autoPlay && heroVisible}
                   showControls={false}
                 />
               </Suspense>
@@ -464,23 +480,9 @@ export function LandingPage() {
             <div className="pm-chart-card">
               <h3>Room Area &amp; Daylight Screening ({courtyard.name})</h3>
               <div className="pm-chart-box">
-                <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={roomAreaData} margin={{ top: 10, right: 16, left: -10, bottom: 0 }}>
-                    <XAxis dataKey="name" tick={{ fill: '#555c58', fontSize: 12 }} />
-                    <YAxis tick={{ fill: '#555c58', fontSize: 12 }} />
-                    <Tooltip
-                      contentStyle={{
-                        background: '#171d1a',
-                        color: '#f4f0e8',
-                        border: 'none',
-                        borderRadius: '8px',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Bar dataKey="area" name="Area (m²)" fill="#30473d" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="daylight" name="Daylight Score" fill="#b76e52" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<div className="pm-canvas-loading">Loading spatial chart…</div>}>
+                  <LandingIntelChart data={roomAreaData} />
+                </Suspense>
               </div>
             </div>
 

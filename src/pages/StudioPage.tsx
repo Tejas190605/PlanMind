@@ -379,7 +379,21 @@ export function StudioPage({ initialScene }: { initialScene: SceneGraph }) {
                       <RotateCcw size={12} /> Reset
                     </button>
                   </div>
-                  <p className="pm-small-note">Active: <strong>{currentMaterial.name}</strong></p>
+                  <label className="pm-small-note" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginBottom: '0.5rem' }}>
+                    <span>Active material ({currentMaterial.name})</span>
+                    <select
+                      aria-label="Floor finish"
+                      className="pm-input-sm"
+                      value={currentMaterial.id}
+                      onChange={(e) => assignRoomMaterial(e.target.value)}
+                    >
+                      {ARCHITECTURAL_MATERIALS.map((mat) => (
+                        <option key={mat.id} value={mat.id}>
+                          {mat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <div className="pm-studio-swatch-grid">
                     {ARCHITECTURAL_MATERIALS.map((mat) => (
                       <button
