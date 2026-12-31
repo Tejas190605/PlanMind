@@ -51,11 +51,11 @@ async function resolveFlashModel(apiKey, exclude = []) {
           !exclude.includes(n),
       )
       const preferred = [
-        'gemini-3.5-flash',
-        'gemini-flash-latest',
-        'gemini-2.5-flash',
         'gemini-3.1-flash-lite',
         'gemini-2.5-flash-lite',
+        'gemini-flash-lite-latest',
+        'gemini-3.5-flash',
+        'gemini-flash-latest',
       ]
       const found = preferred.find((p) => flashModels.includes(p)) || flashModels[0]
       if (found) {
@@ -117,7 +117,7 @@ export default async function handler(request, response) {
               contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data } }] }],
               generationConfig,
             }),
-            signal: AbortSignal.timeout(16000),
+            signal: AbortSignal.timeout(22000),
           },
         )
 
