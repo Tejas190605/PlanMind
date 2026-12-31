@@ -22,9 +22,11 @@ const cache = new Map()
 const MAX_CACHE = 16
 let cachedModel = null
 
-async function resolveFlashModel(apiKey) {
-  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL
-  if (cachedModel) return cachedModel
+async function resolveFlashModel(apiKey, exclude = []) {
+  if (process.env.GEMINI_MODEL && !exclude.includes(process.env.GEMINI_MODEL)) {
+    return process.env.GEMINI_MODEL
+  }
+  if (cachedModel && !exclude.includes(cachedModel)) return cachedModel
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, {
       signal: AbortSignal.timeout(4000),
@@ -34,25 +36,37 @@ async function resolveFlashModel(apiKey) {
       const names = (data.models || [])
         .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map((m) => String(m.name || '').replace(/^models\//, ''))
+      const flashModels = names.filter(
+        (n) =>
+          n.includes('flash') &&
+          !n.includes('audio') &&
+          !n.includes('tts') &&
+          !n.includes('thinking') &&
+          !exclude.includes(n),
+      )
+      console.info('planmind_models_available', flashModels.slice(0, 12))
       const preferred = [
-        'gemini-2.5-flash',
-        'gemini-2.0-flash',
         'gemini-3.8-flash',
         'gemini-3.6-flash',
         'gemini-3.5-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-2.0-flash',
+        'gemini-2.5-flash',
       ]
       const found =
-        preferred.find((p) => names.includes(p)) ||
-        names.find((n) => n.includes('flash') && !n.includes('audio') && !n.includes('tts'))
+        preferred.find((p) => flashModels.includes(p)) ||
+        flashModels[0]
       if (found) {
         cachedModel = found
         return found
       }
+    } else {
+      console.error('planmind_models_list_failed', { status: res.status })
     }
   } catch {
-    // fall back to default
+    console.error('planmind_models_list_error')
   }
-  return 'gemini-2.5-flash'
+  return exclude.includes('gemini-2.5-flash') ? 'gemini-3.8-flash' : 'gemini-2.5-flash'
 }
 
 function extractJsonText(raw) {
@@ -88,16 +102,16 @@ export default async function handler(request, response) {
     return fail(response, 429, 'RATE_LIMITED', 'Analysis is busy right now. Please wait a moment and retry.')
   }
 
-  const model = await resolveFlashModel(process.env.GEMINI_API_KEY)
-  const generationConfig = {
-    responseMimeType: 'application/json',
-    temperature: 0.1,
-    ...(model.includes('2.5') || model.includes('gemini-3') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
-  }
+  let model = await resolveFlashModel(process.env.GEMINI_API_KEY)
   activeRequests += 1
 
   try {
     for (let attempt = 0; attempt < 2; attempt += 1) {
+      const generationConfig = {
+        responseMimeType: 'application/json',
+        temperature: 0.1,
+        ...(model.includes('2.5') || model.includes('gemini-3') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      }
       try {
         const gemini = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${process.env.GEMINI_API_KEY}`,
@@ -125,7 +139,12 @@ export default async function handler(request, response) {
             return fail(response, 503, 'AI_UNAVAILABLE', 'Live AI credentials could not be verified on this server. Use Demo Mode or contact the site owner.')
           }
           if (gemini.status === 404) {
+            const failedModel = model
             cachedModel = null
+            if (attempt === 0) {
+              model = await resolveFlashModel(process.env.GEMINI_API_KEY, [failedModel])
+              continue
+            }
             return fail(response, 503, 'AI_UNAVAILABLE', 'Configured vision model is unavailable. Use Demo Mode or retry later.')
           }
           if (transientUpstream(gemini.status) && attempt === 0) {
