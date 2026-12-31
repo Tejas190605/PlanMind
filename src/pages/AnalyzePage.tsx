@@ -44,14 +44,12 @@ export function AnalyzePage() {
       if (result.status === 'success') {
         setStageLabel('Validating SceneGraph with Geometry Guardian…')
         const checks = validateScene(result.scene)
-        if (result.scene.rooms.length > 0 && checks.valid) {
-          setScene(result.scene)
-          setStageLabel('Analysis complete — SceneGraph validated.')
-        } else {
-          setErrorMsg('The generated plan needs geometry corrections before it can be displayed.')
-          setRetryable(false)
-          setStageLabel('')
-        }
+        setScene(result.scene)
+        setStageLabel(
+          checks.valid
+            ? 'Analysis complete — SceneGraph validated. Review detected rooms below.'
+            : `Analysis complete with ${checks.errors.length} geometry issue(s) — review and adjust room dimensions below.`,
+        )
       } else {
         setErrorMsg(result.message)
         setRetryable(result.retryable)
@@ -195,10 +193,119 @@ export function AnalyzePage() {
               <span>
                 {isPrecomputedDemo
                   ? `Precomputed Guest Demo loaded (${scene.name})`
-                  : `Live AI SceneGraph validated (${scene.name})`}
+                  : `Live AI SceneGraph (${scene.name}) — ${scene.building.width} × ${scene.building.height} m`}
               </span>
             </div>
-            <StudioPage key={scene.id} initialScene={scene} />
+
+            {!isPrecomputedDemo && (
+              <div className="pm-chart-card" style={{ margin: '1rem 0 1.5rem' }}>
+                <h3>Review &amp; Correct Detected Rooms</h3>
+                <p className="pm-small-note" style={{ marginBottom: '0.8rem' }}>
+                  Verify room labels, types, and dimensions against your uploaded image. Edits update 2D, 3D, Geometry Guardian, Design DNA, Spatial Intelligence, and PlanChat immediately.
+                </p>
+                <div style={{ display: 'grid', gap: '0.55rem' }}>
+                  {scene.rooms.map((r) => (
+                    <div
+                      key={r.id}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1.4fr 1fr 0.7fr 0.7fr auto',
+                        gap: '0.5rem',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <input
+                        aria-label={`Room name for ${r.name}`}
+                        className="pm-input-sm"
+                        value={r.name}
+                        onChange={(e) =>
+                          setScene((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  rooms: prev.rooms.map((item) =>
+                                    item.id === r.id ? { ...item, name: e.target.value } : item,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }
+                      />
+                      <select
+                        aria-label={`Room type for ${r.name}`}
+                        className="pm-input-sm"
+                        value={r.type}
+                        onChange={(e) =>
+                          setScene((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  rooms: prev.rooms.map((item) =>
+                                    item.id === r.id
+                                      ? { ...item, type: e.target.value as SceneGraph['rooms'][number]['type'] }
+                                      : item,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }
+                      >
+                        {['living', 'bedroom', 'kitchen', 'bathroom', 'dining', 'hallway', 'study', 'utility'].map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="1"
+                        aria-label={`Width in meters for ${r.name}`}
+                        className="pm-input-sm"
+                        value={r.bounds.width}
+                        onChange={(e) => {
+                          const w = Math.max(0.5, Number(e.target.value) || r.bounds.width)
+                          setScene((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  rooms: prev.rooms.map((item) =>
+                                    item.id === r.id ? { ...item, bounds: { ...item.bounds, width: w } } : item,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }}
+                      />
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="1"
+                        aria-label={`Height in meters for ${r.name}`}
+                        className="pm-input-sm"
+                        value={r.bounds.height}
+                        onChange={(e) => {
+                          const h = Math.max(0.5, Number(e.target.value) || r.bounds.height)
+                          setScene((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  rooms: prev.rooms.map((item) =>
+                                    item.id === r.id ? { ...item, bounds: { ...item.bounds, height: h } } : item,
+                                  ),
+                                }
+                              : prev,
+                          )
+                        }}
+                      />
+                      <span className="pm-mono" style={{ fontSize: '0.75rem' }}>
+                        {r.confidence < 0.7 ? 'Uncertain' : `${Math.round(r.confidence * 100)}%`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <StudioPage key={`${scene.id}:${JSON.stringify(scene.rooms)}`} initialScene={scene} />
           </div>
         )}
       </div>

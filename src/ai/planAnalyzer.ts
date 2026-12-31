@@ -64,6 +64,17 @@ async function prepareImagePayload(file: File): Promise<{ mimeType: 'image/png' 
   return { mimeType, data: btoa(text) }
 }
 
+async function hashPayload(mimeType: string, data: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle?.digest) {
+    const bytes = new TextEncoder().encode(`${mimeType}:${data}`)
+    const digest = await crypto.subtle.digest('SHA-256', bytes)
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+  }
+  return `${mimeType}:${data.length}:${data}`
+}
+
 // This endpoint is same-origin in production; GEMINI_API_KEY remains server-side.
 export async function analyzePlan(file: File, request = fetch): Promise<AnalyzeResult> {
   if (!['image/png', 'image/jpeg'].includes(file.type)) {
@@ -81,7 +92,7 @@ export async function analyzePlan(file: File, request = fetch): Promise<AnalyzeR
   }
 
   const { mimeType, data } = await prepareImagePayload(file)
-  const cacheKey = `${file.name}:${file.size}:${file.lastModified}:${data.slice(0, 64)}`
+  const cacheKey = await hashPayload(mimeType, data)
   if (request === fetch && localAnalysisCache.has(cacheKey)) {
     return { status: 'success', scene: localAnalysisCache.get(cacheKey)!, mode: 'ai' }
   }

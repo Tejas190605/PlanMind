@@ -75,4 +75,33 @@ describe('planAnalyzer boundary', () => {
     expect(called).toBe(false)
     expect(result.status).toBe('error')
   })
+
+  it('preserves non-residential office plans without defaulting to apartment templates', async () => {
+    const officePayload = {
+      id: 'compact-office-suite',
+      name: 'Compact Office Suite',
+      building: { width: 12, height: 6 },
+      rooms: [
+        { id: 'open-studio', type: 'study', name: 'Open Studio', bounds: { x: 0, y: 0, width: 7, height: 6 }, confidence: 0.92 },
+        { id: 'meeting-room', type: 'study', name: 'Meeting Room', bounds: { x: 7, y: 0, width: 5, height: 3.2 }, confidence: 0.9 },
+        { id: 'pantry', type: 'kitchen', name: 'Pantry', bounds: { x: 7, y: 3.2, width: 5, height: 2.8 }, confidence: 0.88 },
+      ],
+      doors: [{ id: 'd1', type: 'door', position: { x: 7, y: 1.6 }, width: 0.9, roomIds: ['open-studio', 'meeting-room'], exterior: false }],
+      windows: [{ id: 'w1', type: 'window', position: { x: 3.5, y: 0 }, width: 2.4, roomIds: ['open-studio'], exterior: true }],
+      furniture: [{ id: 'f1', type: 'Desk', roomId: 'open-studio', bounds: { x: 1, y: 1, width: 2.4, height: 0.8 } }],
+    }
+    const result = await analyzePlan(sampleFile, async () =>
+      new Response(JSON.stringify({ success: true, plan: officePayload }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    expect(result.status).toBe('success')
+    if (result.status === 'success') {
+      expect(result.scene.building).toEqual({ width: 12, height: 6 })
+      expect(result.scene.rooms.some((r) => r.type === 'bedroom')).toBe(false)
+      expect(result.scene.rooms.map((r) => r.name)).toEqual(['Open Studio', 'Meeting Room', 'Pantry'])
+      expect(validateScene(result.scene).valid).toBe(true)
+    }
+  })
 })
