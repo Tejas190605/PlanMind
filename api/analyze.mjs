@@ -46,11 +46,10 @@ async function resolveFlashModel(apiKey, exclude = []) {
       )
       console.info('planmind_models_available', flashModels.slice(0, 12))
       const preferred = [
-        'gemini-3.8-flash',
-        'gemini-3.6-flash',
-        'gemini-3.5-flash-lite',
-        'gemini-3-flash-preview',
-        'gemini-2.0-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-3.5-flash',
+        'gemini-flash-latest',
         'gemini-2.5-flash',
       ]
       const found =
@@ -122,7 +121,7 @@ export default async function handler(request, response) {
               contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data } }] }],
               generationConfig,
             }),
-            signal: AbortSignal.timeout(22000),
+            signal: AbortSignal.timeout(14000),
           },
         )
 
@@ -138,18 +137,14 @@ export default async function handler(request, response) {
           if (gemini.status === 401 || gemini.status === 403) {
             return fail(response, 503, 'AI_UNAVAILABLE', 'Live AI credentials could not be verified on this server. Use Demo Mode or contact the site owner.')
           }
-          if (gemini.status === 404) {
+          if (gemini.status === 404 || (transientUpstream(gemini.status) && attempt === 0)) {
             const failedModel = model
             cachedModel = null
             if (attempt === 0) {
               model = await resolveFlashModel(process.env.GEMINI_API_KEY, [failedModel])
               continue
             }
-            return fail(response, 503, 'AI_UNAVAILABLE', 'Configured vision model is unavailable. Use Demo Mode or retry later.')
-          }
-          if (transientUpstream(gemini.status) && attempt === 0) {
-            await new Promise((resolve) => setTimeout(resolve, 350))
-            continue
+            return fail(response, 503, 'AI_UNAVAILABLE', 'Plan analysis is temporarily unavailable.')
           }
           return fail(response, gemini.status === 408 ? 408 : 503, 'AI_UNAVAILABLE', 'Plan analysis is temporarily unavailable.')
         }
