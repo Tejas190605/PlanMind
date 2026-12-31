@@ -1,6 +1,20 @@
 import { useMemo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, Treemap, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  Cell,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+  Tooltip,
+  Treemap,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import type { SceneGraph } from '../types/sceneGraph'
 import { allProjects, guardianDiagnosticProject } from '../data/catalog'
 import { Plan2D, type SpatialOverlay } from '../components/Plan2D'
@@ -53,6 +67,11 @@ export function IntelligencePage({ scene }: { scene: SceneGraph }) {
         fill: ['#30473d', '#54768a', '#b76e52', '#765744', '#6b7e74', '#8f7b66'][i % 6],
       })),
     [scene],
+  )
+
+  const radarData = useMemo(
+    () => Object.entries(designDna.values).map(([axis, score]) => ({ axis, score })),
+    [designDna],
   )
 
   return (
@@ -127,6 +146,16 @@ export function IntelligencePage({ scene }: { scene: SceneGraph }) {
 
             <div className="pm-dna-card">
               <p className="pm-kicker">DESIGN DNA · {designDna.archetype}</p>
+              <div style={{ width: '100%', height: 220 }}>
+                <ResponsiveContainer width="100%" height={220}>
+                  <RadarChart data={radarData} outerRadius="72%">
+                    <PolarGrid stroke="#ccbda7" />
+                    <PolarAngleAxis dataKey="axis" tick={{ fill: '#424844', fontSize: 11 }} />
+                    <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+                    <Radar name="Design DNA" dataKey="score" stroke="#30473d" fill="#b76e52" fillOpacity={0.38} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
               <div className="pm-dna-bars">
                 {Object.entries(designDna.values).map(([label, val]) => (
                   <div key={label} className="pm-dna-row">
