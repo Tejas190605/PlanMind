@@ -1,25 +1,31 @@
-import { createHash } from 'node:crypto'
+const prompt = `Inspect the uploaded 2D architectural floor plan image carefully and extract ONLY what is visibly drawn and labeled in THIS specific image.
 
-const prompt = `Analyze this 2D architectural floor plan image. Return JSON only (no markdown) with:
-- id (short kebab-case string)
-- name (descriptive title based on the layout)
-- building: { width (number in meters), height (number in meters) }
-- rooms: [{ id, type (one of: living, bedroom, kitchen, bathroom, dining, hallway, study, utility), name, bounds: { x, y, width, height }, confidence (0..1) }]
-- doors: [{ id, type: "door", position: { x, y }, width (meters, e.g. 0.9), roomIds: [roomId], exterior (boolean) }]
-- windows: [{ id, type: "window", position: { x, y }, width (meters, e.g. 1.5), roomIds: [roomId], exterior: true }]
-- furniture: [{ id, type (e.g. Sofa, Bed, Desk, Table), roomId, bounds: { x, y, width, height } }]
-Ensure all room bounds are non-overlapping and fit inside building { width, height }. If exact scale is absent, estimate realistic architectural proportions in meters.`
+Strict grounding rules:
+1. Read every visible title, room label, and dimension text verbatim. Do NOT invent a residential apartment or bedrooms if the image depicts an office, studio, café, classroom, or other layout.
+2. Preserve the exact building width and height in meters if labeled (e.g. "12m x 6m" -> width: 12, height: 6). If unlabeled, estimate proportional meters from the visible room layout and set lower confidence (0.5).
+3. Preserve each room's visible name, relative position (x, y from top-left 0,0), width, height, and closest room type from: living, bedroom, kitchen, bathroom, dining, hallway, study, utility (use "study" for offices/studios/meeting rooms, "kitchen" for pantries/bars, "bathroom" for washrooms/restrooms).
+4. Ensure all room bounds are non-overlapping and fit strictly inside building { width, height }.
+5. Only include doors, windows, and furniture that are visibly drawn or clearly implied by the labeled space; do not fabricate extra rooms.
+
+Return valid JSON only (no markdown) matching:
+{
+  "id": "short-kebab-case-id",
+  "name": "exact or descriptive title from image",
+  "building": { "width": number, "height": number },
+  "rooms": [{ "id": "string", "type": "living|bedroom|kitchen|bathroom|dining|hallway|study|utility", "name": "string", "bounds": { "x": number, "y": number, "width": number, "height": number }, "confidence": number }],
+  "doors": [{ "id": "string", "type": "door", "position": { "x": number, "y": number }, "width": number, "roomIds": ["string"], "exterior": boolean }],
+  "windows": [{ "id": "string", "type": "window", "position": { "x": number, "y": number }, "width": number, "roomIds": ["string"], "exterior": true }],
+  "furniture": [{ "id": "string", "type": "string", "roomId": "string", "bounds": { "x": number, "y": number, "width": number, "height": number } }]
+}`
 
 const fail = (response, status, code, message) =>
   response.status(status).json({ success: false, error: { code, message } })
 
 const transientUpstream = (status) => status === 408 || status >= 500
 
-// Ephemeral per-instance concurrency guard & short-lived identical-payload cache
+// Per-instance concurrency guard (no cross-visitor plan caching)
 let activeRequests = 0
 const MAX_CONCURRENT = 4
-const cache = new Map()
-const MAX_CACHE = 16
 let cachedModel = null
 
 async function resolveFlashModel(apiKey, exclude = []) {
@@ -44,28 +50,23 @@ async function resolveFlashModel(apiKey, exclude = []) {
           !n.includes('thinking') &&
           !exclude.includes(n),
       )
-      console.info('planmind_models_available', flashModels.slice(0, 12))
       const preferred = [
-        'gemini-2.5-flash-lite',
-        'gemini-3.1-flash-lite',
         'gemini-3.5-flash',
         'gemini-flash-latest',
         'gemini-2.5-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-2.5-flash-lite',
       ]
-      const found =
-        preferred.find((p) => flashModels.includes(p)) ||
-        flashModels[0]
+      const found = preferred.find((p) => flashModels.includes(p)) || flashModels[0]
       if (found) {
         cachedModel = found
         return found
       }
-    } else {
-      console.error('planmind_models_list_failed', { status: res.status })
     }
   } catch {
-    console.error('planmind_models_list_error')
+    // fall back below
   }
-  return exclude.includes('gemini-2.5-flash') ? 'gemini-3.8-flash' : 'gemini-2.5-flash'
+  return exclude.includes('gemini-3.5-flash') ? 'gemini-2.5-flash-lite' : 'gemini-3.5-flash'
 }
 
 function extractJsonText(raw) {
@@ -92,11 +93,6 @@ export default async function handler(request, response) {
     return fail(response, 400, 'INVALID_REQUEST', 'Upload a valid PNG or JPEG floor plan under 4 MB.')
   }
 
-  const cacheKey = createHash('sha256').update(mimeType).update(':').update(data).digest('hex')
-  if (cache.has(cacheKey)) {
-    return response.status(200).json({ success: true, plan: cache.get(cacheKey), cached: true })
-  }
-
   if (activeRequests >= MAX_CONCURRENT) {
     return fail(response, 429, 'RATE_LIMITED', 'Analysis is busy right now. Please wait a moment and retry.')
   }
@@ -121,7 +117,7 @@ export default async function handler(request, response) {
               contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data } }] }],
               generationConfig,
             }),
-            signal: AbortSignal.timeout(14000),
+            signal: AbortSignal.timeout(16000),
           },
         )
 
@@ -158,11 +154,6 @@ export default async function handler(request, response) {
 
         try {
           const parsed = JSON.parse(extractJsonText(text))
-          if (cache.size >= MAX_CACHE) {
-            const firstKey = cache.keys().next().value
-            if (firstKey) cache.delete(firstKey)
-          }
-          cache.set(cacheKey, parsed)
           return response.status(200).json({ success: true, plan: parsed })
         } catch {
           console.error('planmind_analyze_json_parse_error', { model })
