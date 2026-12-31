@@ -15,6 +15,7 @@ export function AnalyzePage() {
   const [busy, setBusy] = useState(false)
   const [stageLabel, setStageLabel] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
+  const [retryable, setRetryable] = useState(false)
   const [scene, setScene] = useState<SceneGraph | null>(null)
   const [isPrecomputedDemo, setIsPrecomputedDemo] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -30,9 +31,10 @@ export function AnalyzePage() {
   }
 
   const runUploadAnalysis = async () => {
-    if (!file) return
+    if (!file || busy) return
     setBusy(true)
     setErrorMsg('')
+    setRetryable(false)
     setScene(null)
     setIsPrecomputedDemo(false)
     setStageLabel('Validating image & sending to server-side Gemini intake…')
@@ -47,14 +49,17 @@ export function AnalyzePage() {
           setStageLabel('Analysis complete — SceneGraph validated.')
         } else {
           setErrorMsg('The generated plan needs geometry corrections before it can be displayed.')
+          setRetryable(false)
           setStageLabel('')
         }
       } else {
         setErrorMsg(result.message)
+        setRetryable(result.retryable)
         setStageLabel('')
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Analysis failed. Please try again.')
+      setRetryable(true)
       setStageLabel('')
     } finally {
       setBusy(false)
@@ -138,9 +143,23 @@ export function AnalyzePage() {
                 <div>
                   <strong>Analysis could not complete</strong>
                   <p>{errorMsg}</p>
+                  {retryable && file && (
+                    <button
+                      type="button"
+                      className="pm-btn pm-btn-outline pm-btn-xs"
+                      style={{ marginTop: '0.5rem' }}
+                      disabled={busy}
+                      onClick={runUploadAnalysis}
+                    >
+                      <RotateCcw size={13} /> Retry Analysis
+                    </button>
+                  )}
                 </div>
               </div>
             )}
+            <p className="pm-small-note">
+              Privacy notice: uploaded floor-plan images are processed transiently by Google Gemini for layout interpretation and are not permanently stored by PlanMind.
+            </p>
           </div>
 
           {/* Precomputed Guest Demo Pathway */}

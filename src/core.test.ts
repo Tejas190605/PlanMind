@@ -64,4 +64,15 @@ describe('planAnalyzer boundary', () => {
       expect(result.scene.id).toBe('uploaded-plan')
     }
   })
+
+  it('rejects oversized files (>10 MiB) without hitting the network', async () => {
+    const big = new File([new Uint8Array(10 * 1024 * 1024 + 10)], 'huge.png', { type: 'image/png' })
+    let called = false
+    const result = await analyzePlan(big, async () => {
+      called = true
+      return new Response('{}', { status: 200 })
+    })
+    expect(called).toBe(false)
+    expect(result.status).toBe('error')
+  })
 })

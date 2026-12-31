@@ -32,7 +32,7 @@ import { navigate } from '../navigation'
 const Plan3D = lazy(() => import('../components/Plan3D').then((m) => ({ default: m.Plan3D })))
 
 type StudioView = 'Plan' | 'Model' | 'Split'
-type InspectorTab = 'room' | 'guardian' | 'chat'
+type InspectorTab = 'room' | 'guardian' | 'intel' | 'chat'
 
 export function StudioPage({ initialScene }: { initialScene: SceneGraph }) {
   const [history, setHistory] = useState<SceneGraph[]>([initialScene])
@@ -336,6 +336,13 @@ export function StudioPage({ initialScene }: { initialScene: SceneGraph }) {
                 </button>
                 <button
                   type="button"
+                  className={inspectorTab === 'intel' ? 'is-active' : ''}
+                  onClick={() => setInspectorTab('intel')}
+                >
+                  DNA
+                </button>
+                <button
+                  type="button"
                   className={inspectorTab === 'chat' ? 'is-active' : ''}
                   onClick={() => setInspectorTab('chat')}
                 >
@@ -423,6 +430,42 @@ export function StudioPage({ initialScene }: { initialScene: SceneGraph }) {
                   {checks.warnings.map((m, i) => <li key={`w-${i}`} className="is-warn">{m}</li>)}
                   {checks.checks.map((m, i) => <li key={`c-${i}`} className="is-ok">{m}</li>)}
                 </ul>
+              </div>
+            )}
+
+            {inspectorTab === 'intel' && (
+              <div className="pm-inspector-body">
+                <p className="pm-panel-label">SPATIAL INTELLIGENCE &amp; DESIGN DNA</p>
+                <h3 style={{ marginBottom: '0.5rem' }}>{designDna.archetype}</h3>
+                <div className="pm-inspector-metrics">
+                  <div><span>Utilization</span><strong>{summary.utilization}%</strong></div>
+                  <div><span>Avg Daylight</span><strong>{summary.averageLight}/100</strong></div>
+                  <div><span>Ventilation</span><strong>{summary.ventilation}</strong></div>
+                </div>
+                <p className="pm-small-note" style={{ marginBottom: '0.8rem' }}>
+                  Circulation screening: <strong>{summary.accessibility}</strong>
+                </p>
+                <div className="pm-dna-bars">
+                  {Object.entries(designDna.values).map(([label, val]) => (
+                    <div key={label} className="pm-dna-row">
+                      <div className="pm-dna-label">
+                        <span>{label}</span>
+                        <span className="pm-mono">{val}</span>
+                      </div>
+                      <div className="pm-dna-track">
+                        <div className="pm-dna-fill" style={{ width: `${val}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <a
+                  className="pm-btn pm-btn-outline pm-btn-xs"
+                  style={{ marginTop: '0.9rem' }}
+                  href={`/intelligence/${scene.id}`}
+                  onClick={(e) => { e.preventDefault(); navigate(`/intelligence/${scene.id}`) }}
+                >
+                  Open Full Spatial Intelligence →
+                </a>
               </div>
             )}
 
